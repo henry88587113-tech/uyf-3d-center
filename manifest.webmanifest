@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "의왕시청소년수련관 3D 체험관",
+  "short_name": "의왕 3D 체험관",
+  "description": "의왕시청소년수련관 4개 체험 존을 자유롭게 걷고 문제를 풀어 스탬프 10개를 모아 EXIT 문을 열고 탈출하는 3D 학습 체험관! 60문항 · 음성 이동 · 전용 관리자",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eaf3ff",
+  "theme_color": "#1d4ed8",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
