@@ -1,19 +1,20 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 플레이 화면
 // 자유 이동(WASD·방향키·바닥 클릭·방향 패드·한국어 음성 이동) + 4개 체험 존 문제 + 스탬프 10개 → EXIT 탈출
-import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-uxfix1';
-import { createCenter } from '../three/center3d.js?v=20261220-uxfix1';
-import { createAvatar } from '../three/avatar.js?v=20261220-uxfix1';
-import { t, getLang, esc } from '../core/i18n.js?v=20261220-uxfix1';
-import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261220-uxfix1';
-import { buildRoundPlan } from '../data/questions.js?v=20261220-uxfix1';
-import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-uxfix1';
-import * as sfx from '../core/sfx.js?v=20261220-uxfix1';
-import * as store from '../core/store.js?v=20261220-uxfix1';
-import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-uxfix1';
-import { createActionQueue } from '../core/action-queue.js?v=20261220-uxfix1';
-import { mountModeToggle } from '../core/control-mode.js?v=20261220-uxfix1';
-import { triggerInstall } from '../core/pwa.js?v=20261220-uxfix1';
-import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-uxfix1';
+import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-tts1';
+import { createCenter } from '../three/center3d.js?v=20261220-tts1';
+import { createAvatar } from '../three/avatar.js?v=20261220-tts1';
+import { t, getLang, esc } from '../core/i18n.js?v=20261220-tts1';
+import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261220-tts1';
+import { buildRoundPlan } from '../data/questions.js?v=20261220-tts1';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-tts1';
+import * as sfx from '../core/sfx.js?v=20261220-tts1';
+import * as store from '../core/store.js?v=20261220-tts1';
+import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-tts1';
+import { createActionQueue } from '../core/action-queue.js?v=20261220-tts1';
+import { mountModeToggle } from '../core/control-mode.js?v=20261220-tts1';
+import { triggerInstall } from '../core/pwa.js?v=20261220-tts1';
+import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-tts1';
+import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261220-tts1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -853,6 +854,19 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   // ============================================================
   // 체험 존 방문 · 문제 풀이
   // ============================================================
+  // ---------- 성우 음성 낭독 (neural TTS · 실패 시 브라우저 음성 자동 폴백) ----------
+  function quizSpeechText(q) {
+    return `${q.q}. ${q.options.map((o, i) => `${i + 1}번, ${o}`).join('. ')}`;
+  }
+  function speakQuizQuestion(q) {
+    speakNeural(quizSpeechText(q), { lang: 'auto' });
+  }
+  function speakQuizFeedback(q, ok) {
+    if (sfx.isMuted()) return;
+    const head = ok ? t('play.correct') : t('play.wrong');
+    speakNeural(`${head}. ${q.explain}`, { lang: 'auto' });
+  }
+
   function visitZone(id) {
     const z = zoneById(id); if (!z) return;
     if (state.zonesDone.has(id)) { toast(t('play.alreadyDone')); return; }
@@ -881,9 +895,10 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     openModal(`<button type="button" class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button><div class="quiz-inner" id="quiz-inner"></div>`, {
       cls: 'quiz-modal', onMount: () => paintQ(),
     });
-    document.querySelector('#modal-root .x')?.addEventListener('click', () => { activeZone = null; });
+    document.querySelector('#modal-root .x')?.addEventListener('click', () => { activeZone = null; stopNeuralSpeak(); });
 
     function paintQ() {
+      stopNeuralSpeak();
       const inner = document.querySelector('#quiz-inner'); if (!inner) return;
       const now = state.zoneStamps[id];
       if (now >= goal) { paintZoneFinish(); return; }
@@ -899,6 +914,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
           <span class="quiz-grade">${esc(t('home.stamps', { n: goal }))} · ${now + 1} / ${goal}</span>
         </div>
         <div class="quiz-q" id="quiz-q">${esc(q.q)}</div>
+        <div class="tts-row"><button type="button" class="tts-btn" id="quiz-listen">${esc(t('play.listenQ'))}</button></div>
         <div class="quiz-opts" id="quiz-opts">
           ${q.options.map((o, i) => `<button type="button" class="quiz-opt" data-i="${i}"><span class="num">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}
         </div>
@@ -906,6 +922,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         <div class="quiz-explain hidden" id="quiz-ex"></div>
         <div id="quiz-next-slot"></div>`;
       inner.querySelectorAll('.quiz-opt').forEach((b) => b.addEventListener('click', () => answer(q, Number(b.dataset.i))));
+      inner.querySelector('#quiz-listen')?.addEventListener('click', () => speakQuizQuestion(q));
       currentQ = { id: q.id, zone: id, answer: q.answer, q: q.q, options: q.options };
     }
 
@@ -923,6 +940,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         opts.forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add('correct'); });
         fb.textContent = t('play.correct'); fb.className = 'quiz-feedback ok'; sfx.sfxCorrect();
         ex.innerHTML = `<b>💡 ${esc(t('play.explain'))}:</b> ${esc(q.explain)}`; ex.classList.remove('hidden');
+        speakQuizFeedback(q, true);
         state.zoneStamps[id] += 1; state.stamps += 1; state.score += 10;
         const zDone = state.zoneStamps[id] >= goal;
         if (zDone) state.zonesDone.add(id);
@@ -948,6 +966,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         btn.disabled = true; btn.classList.add('wrong');
         fb.textContent = t('play.wrong'); fb.className = 'quiz-feedback no'; sfx.sfxWrong();
         ex.innerHTML = `<b>💡 ${esc(t('play.explain'))}:</b> ${esc(q.explain)}`; ex.classList.remove('hidden');
+        speakQuizFeedback(q, false);
         saveProgress();
       }
     }
@@ -968,7 +987,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
           <button type="button" class="btn ${allDone ? 'btn-green' : 'btn-blue'} btn-big" id="quiz-next-btn" style="width:100%">${esc(allDone ? t('play.actExit') : t('play.zoneFinishBtn'))}</button>
         </div>`;
       inner.querySelector('#quiz-next-btn').addEventListener('click', () => {
-        closeModal(); activeZone = null;
+        closeModal(); activeZone = null; stopNeuralSpeak();
         if (allDone) { setBubble(t('play.descExit')); toast(t('play.exitToast'), 2800); }
         renderPanel();
       });
@@ -1151,6 +1170,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     if (cleanedUp) return;
     cleanedUp = true;
     clearInterval(timerId);
+    try { stopNeuralSpeak(); } catch (_) {}
     try { queue.cancel(); } catch (_) {}
     try { if (ballFx) ballFx.stop(); } catch (_) {}
     try { cmdRecog && cmdRecog.stop(); } catch (_) {}

@@ -1,7 +1,7 @@
 // 의왕시청소년수련관 3D 체험관 — 밝고 활기찬 수련관 로비 + 4개 체험 존 + EXIT 3D 공간
 // (☕ 바리스타·진로 존 / 🏀 농구·풋살 체육관 존 / 📜 한국사·교양 존 / 🔬 실험과학·큐로봇 존 / 🚪 EXIT)
-import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261220-uxfix1';
-import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-uxfix1';
+import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261220-tts1';
+import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-tts1';
 
 // 걷기 가능 범위(로비 벽 안쪽) · 충돌 반경
 export const CENTER_BOUNDS = { minX: -13.5, maxX: 13.5, minZ: -9.5, maxZ: 9.3 };

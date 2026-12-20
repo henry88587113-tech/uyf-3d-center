@@ -1,10 +1,11 @@
 // 의왕시청소년수련관 3D 체험관 — 📝 문제 풀이만 모드 (이동 없이 4개 체험 존 문제에 집중)
-import { t, esc } from '../core/i18n.js?v=20261220-uxfix1';
-import { toast, fmtTime } from '../core/ui.js?v=20261220-uxfix1';
-import { buildQuizOnlySet } from '../data/questions.js?v=20261220-uxfix1';
-import { ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-uxfix1';
-import * as sfx from '../core/sfx.js?v=20261220-uxfix1';
-import * as store from '../core/store.js?v=20261220-uxfix1';
+import { t, esc } from '../core/i18n.js?v=20261220-tts1';
+import { toast, fmtTime } from '../core/ui.js?v=20261220-tts1';
+import { buildQuizOnlySet } from '../data/questions.js?v=20261220-tts1';
+import { ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-tts1';
+import * as sfx from '../core/sfx.js?v=20261220-tts1';
+import * as store from '../core/store.js?v=20261220-tts1';
+import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261220-tts1';
 
 export function mountQuizOnly(root, { query = {} } = {}) {
   let learner = String(query.name || store.getSavedName() || '').trim().slice(0, 20) || t('play.guest');
@@ -61,7 +62,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
       const nmEl = root.querySelector('#qo-name'); if (nmEl) nmEl.textContent = nm;
       startQuiz();
     });
-    wrap.querySelector('#qo-how').addEventListener('click', async () => { const { openHowTo } = await import('./common.js?v=20261220-uxfix1'); openHowTo(); });
+    wrap.querySelector('#qo-how').addEventListener('click', async () => { const { openHowTo } = await import('./common.js?v=20261220-tts1'); openHowTo(); });
   }
 
   function startQuiz() {
@@ -74,7 +75,20 @@ export function mountQuizOnly(root, { query = {} } = {}) {
     paintQuestion();
   }
 
+  function quizSpeechText(q) {
+    return `${q.q}. ${q.options.map((o, i) => `${i + 1}번, ${o}`).join('. ')}`;
+  }
+  function speakQuizQuestion(q) {
+    speakNeural(quizSpeechText(q), { lang: 'auto' });
+  }
+  function speakQuizFeedback(q, ok) {
+    if (sfx.isMuted()) return;
+    const head = ok ? t('play.correct') : t('play.wrong');
+    speakNeural(`${head}. ${q.explain}`, { lang: 'auto' });
+  }
+
   function paintQuestion() {
+    stopNeuralSpeak();
     const q = state.queue[state.qi];
     const z = zoneById(q.zone) || ZONES[0];
     const total = state.queue.length;
@@ -90,6 +104,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
           <span class="quiz-grade">${q.level === 'm' ? '중등' : '초등'}</span>
         </div>
         <div class="quiz-q">${esc(q.q)}</div>
+        <div class="tts-row"><button type="button" class="tts-btn" id="qo-listen">${esc(t('play.listenQ'))}</button></div>
         <div class="quiz-opts" id="qo-opts">
           ${q.options.map((o, i) => `<button type="button" class="quiz-opt" data-i="${i}"><span class="num">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}
         </div>
@@ -98,6 +113,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
         <div id="qo-next-slot"></div>
       </div>`;
     wrap.querySelectorAll('.quiz-opt').forEach((b) => b.addEventListener('click', () => answer(q, Number(b.dataset.i))));
+    wrap.querySelector('#qo-listen')?.addEventListener('click', () => speakQuizQuestion(q));
   }
 
   function answer(q, choice) {
@@ -112,6 +128,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
     if (ok) { fb.textContent = t('play.correct'); fb.className = 'quiz-feedback ok'; sfx.sfxCorrect(); }
     else { fb.textContent = t('play.wrong', { ans: q.options[q.answer] }); fb.className = 'quiz-feedback no'; sfx.sfxWrong(); }
     ex.innerHTML = `<b>💡 ${esc(t('play.explain'))}:</b> ${esc(q.explain)}`; ex.classList.remove('hidden');
+    speakQuizFeedback(q, ok);
     const dots = wrap.querySelector('.quiz-dots'); if (dots) dots.innerHTML = state.queue.map((_, i) => `<span class="qdot ${i < state.answers.length ? (state.answers[i].correct ? 'ok' : 'no') : (i === state.qi ? 'on' : '')}"></span>`).join('');
     const slot = wrap.querySelector('#qo-next-slot');
     slot.innerHTML = `<button type="button" class="btn btn-blue btn-big quiz-next" id="qo-next">${state.qi + 1 < state.queue.length ? esc(t('play.next')) : esc(t('mode.start').replace('🚀 ', '🏁 '))}</button>`;
@@ -123,6 +140,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
 
   function finish() {
     clearInterval(timerId);
+    stopNeuralSpeak();
     state.phase = 'done'; state.finished = true;
     sfx.sfxFanfare();
     const total = state.answers.length;
@@ -171,5 +189,5 @@ export function mountQuizOnly(root, { query = {} } = {}) {
   paintSetup();
   const inst = { state, startQuiz, get queue() { return state.queue; }, get answers() { return state.answers; } };
   window.__uyfQuiz = inst;
-  return { cleanup() { clearInterval(timerId); }, debug: inst };
+  return { cleanup() { clearInterval(timerId); stopNeuralSpeak(); }, debug: inst };
 }

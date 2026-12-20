@@ -1,8 +1,8 @@
 // 의왕시청소년수련관 3D 체험관 — 한국어 음성 이동 · 동작 명령 (파서 + 원클릭 빠른 명령 칩)
 // 예: "바리스타 존으로 가" · "체육관으로 가" · "한국사 존으로 가" · "큐로봇 존으로 가"
 //     · "앞으로 걸어가" · "손 흔들어" · "앉아" · "일어나" · "문제 풀어" · "멈춰"
-import { STATIONS } from './center.js?v=20261220-uxfix1';
-import { splitChain } from '../core/action-queue.js?v=20261220-uxfix1';
+import { STATIONS } from './center.js?v=20261220-tts1';
+import { splitChain } from '../core/action-queue.js?v=20261220-tts1';
 
 // 카페·존 목적지 좌표 (x, z) — center.js STATIONS 기준
 export const DEST = {
