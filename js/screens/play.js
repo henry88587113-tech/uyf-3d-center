@@ -1,21 +1,29 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 플레이 화면
 // 자유 이동(WASD·방향키·바닥 클릭·방향 패드·한국어 음성 이동) + 4개 체험 존 문제 + 스탬프 10개 → EXIT 탈출
-import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-desk3';
-import { createCenter } from '../three/center3d.js?v=20261220-desk3';
-import { createAvatar } from '../three/avatar.js?v=20261220-desk3';
-import { t, getLang, esc } from '../core/i18n.js?v=20261220-desk3';
-import { openModal, closeModal, isModalOpen, toast, fmtTime } from '../core/ui.js?v=20261220-desk3';
-import { buildRoundPlan } from '../data/questions.js?v=20261220-desk3';
-import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-desk3';
-import * as sfx from '../core/sfx.js?v=20261220-desk3';
-import * as store from '../core/store.js?v=20261220-desk3';
-import { parseCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-desk3';
-import { triggerInstall } from '../core/pwa.js?v=20261220-desk3';
-import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-desk3';
+import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-vmove1';
+import { createCenter } from '../three/center3d.js?v=20261220-vmove1';
+import { createAvatar } from '../three/avatar.js?v=20261220-vmove1';
+import { t, getLang, esc } from '../core/i18n.js?v=20261220-vmove1';
+import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261220-vmove1';
+import { buildRoundPlan } from '../data/questions.js?v=20261220-vmove1';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-vmove1';
+import * as sfx from '../core/sfx.js?v=20261220-vmove1';
+import * as store from '../core/store.js?v=20261220-vmove1';
+import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-vmove1';
+import { createActionQueue } from '../core/action-queue.js?v=20261220-vmove1';
+import { mountModeToggle } from '../core/control-mode.js?v=20261220-vmove1';
+import { triggerInstall } from '../core/pwa.js?v=20261220-vmove1';
+import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-vmove1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// 연속 명령 칩 — "바리스타 존 가서 인사해" 처럼 이동 + 행동을 한 번에 (공통 정밀 이동 시스템)
+const CHAIN_CHIPS = [
+  ['vmode.chip1', '바리스타 존 가서 인사해'], ['vmode.chip2', '체육관 가서 슛 해'], ['vmode.chip3', '벤치에 앉아'],
+  ['vmode.chip4', '한국사 존 봐'], ['vmode.chip5', '출구로 가'], ['vmode.chip6', '손 흔들어'],
+];
 
 export function mountPlay(root, { query = {}, onExit } = {}) {
   let cleanedUp = false;
@@ -66,7 +74,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   function showNameModal() {
     openModal(`
       <div class="name-modal">
-        <button class="x" data-close>✕</button>
+        <button class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button>
         <h3>🏛️ ${esc(t('play.nameTitle'))}</h3>
         <p>${esc(t('play.nameSub'))}</p>
         <div class="field"><input id="nm-input" maxlength="20" placeholder="${esc(t('play.namePh'))}" autocomplete="off"></div>
@@ -130,7 +138,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         <div class="voice-panel" id="pg-voicepanel" hidden>
           <div class="vp-head">
             <b>🎤 ${esc(t('play.voiceTitle'))}</b>
-            <button type="button" class="vp-close" id="pg-voice-close" aria-label="${esc(t('common.close'))}">✕</button>
+            <button type="button" class="vp-close" id="pg-voice-close" aria-label="${esc(t('common.close'))}">${ICON_X}</button>
           </div>
           <div class="vp-ex">${esc(t('play.voiceEx'))}</div>
           <button type="button" class="vp-mic" id="pg-voice-mic">${esc(t('play.voiceMic'))}</button>
@@ -141,6 +149,15 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
           <div class="vp-heard" id="pg-voice-heard"></div>
         </div>
         <button type="button" class="voice-toggle" id="pg-voice-toggle" aria-expanded="false">🎤 ${esc(t('play.voiceToggle'))}</button>
+      </div>
+      <div class="vmode-bar" id="pg-vmode"></div>
+      <div class="vcmd-dock" id="pg-vcmd">
+        <div class="vcmd-row">
+          <input type="text" class="vcmd-input" id="pg-vcmd-input" maxlength="120" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="">
+          <button type="button" class="vcmd-send" id="pg-vcmd-send">▶</button>
+          <button type="button" class="vcmd-mic" id="pg-vcmd-mic">🎤</button>
+        </div>
+        <div class="vcmd-chips" id="pg-vcmd-chips"></div>
       </div>
       <div class="stage-toast" id="pg-stagetoast"></div>
     </div>
@@ -159,6 +176,11 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   const voiceToggle = root.querySelector('#pg-voice-toggle');
   const voiceHeardEl = root.querySelector('#pg-voice-heard');
   const voiceMicBtn = root.querySelector('#pg-voice-mic');
+  const vmodeHost = root.querySelector('#pg-vmode');
+  const vcmdInput = root.querySelector('#pg-vcmd-input');
+  const vcmdSend = root.querySelector('#pg-vcmd-send');
+  const vcmdMic = root.querySelector('#pg-vcmd-mic');
+  const vcmdChips = root.querySelector('#pg-vcmd-chips');
   if (window.innerWidth >= 981) panel.classList.add('desktop');
 
   // ---------- 3D ----------
@@ -200,18 +222,38 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     return { fx, fz, rx: -fz, rz: fx };
   }
   function stopAvatarWalk() { move.moving = false; avatar.setWalking(false); }
+  let seatedBench = null; // 착석 중인 벤치 (일어설 때 벤치 앞으로)
+  function standIfSeated() {
+    if (!avatar.isSeated) return false;
+    const b = seatedBench;
+    avatar.forceStand(0);
+    if (b) { avatar.root.position.x = b.x; avatar.root.position.z = Math.max(b.z - 1.15, center.bounds.minZ + 0.4); }
+    seatedBench = null;
+    return true;
+  }
+  // 가운데 파티션 벽(z=-3.1)을 사이에 두고 앞뒤 존을 오갈 때는 가운데 통로(x=0)를 거친다 (사람 같은 통선)
+  function routeVia(from, to) {
+    const cross = (from.z > -2.55 && to.z < -3.55) || (from.z < -3.55 && to.z > -2.55);
+    if (!cross) return null;
+    return [{ x: 0, z: -2.3 }, { x: 0, z: -3.9 }];
+  }
   function stopMoving() {
     move.pad.active = false; move.pad.x = 0; move.pad.y = 0;
     move.walk = null; move.target = null;
     if (avatar.moveActive) avatar.cancelMove();
     stopAvatarWalk();
   }
-  function walkTarget(x, z, onDone = null) {
+  function walkTarget(x, z, onDone = null, via = null) {
+    if (avatar.isSeated) standIfSeated();
     move.walk = null;
     if (avatar.moveActive) avatar.cancelMove();
-    move.target = { x, z, onDone, stuck: 0 };
+    const pts = [];
+    if (via && via.length) via.forEach((p) => pts.push({ x: p.x, z: p.z }));
+    pts.push({ x, z });
+    move.target = { x, z, onDone, stuck: 0, pts, idx: 0 };
   }
   function startDirWalk(ix, iz, dist = 2.8, onDone = null) {
+    standIfSeated();
     const b = camBasis();
     let wx = b.rx * ix + b.fx * iz, wz = b.rz * ix + b.fz * iz;
     const l = Math.hypot(wx, wz) || 1;
@@ -248,7 +290,8 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     let moved = false;
     if (ix !== 0 || iz !== 0) {
       if (move.walk || move.target) { move.walk = null; move.target = null; }
-      if (cmdBusy) cancelCommands();
+      if (queue.busy) cancelCommands();
+      standIfSeated();
       if (avatar.moveActive) avatar.cancelMove();
       const b = camBasis();
       const wx = b.rx * ix + b.fx * iz, wz = b.rz * ix + b.fz * iz;
@@ -261,11 +304,16 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     } else if (move.target) {
       if (avatar.moveActive) avatar.cancelMove();
       const tg = move.target; const cur = avatar.root.position;
-      const dx = tg.x - cur.x, dz = tg.z - cur.z; const d = Math.hypot(dx, dz);
-      if (d <= Math.max(0.14, step)) {
-        const c = center.collide(tg.x, tg.z, cur.x, cur.z);
-        avatar.root.position.x = c.x; avatar.root.position.z = c.z;
-        const cb = tg.onDone; move.target = null; stopAvatarWalk(); if (cb) cb();
+      const wp = tg.pts[tg.idx] || tg.pts[tg.pts.length - 1];
+      const dx = wp.x - cur.x, dz = wp.z - cur.z; const d = Math.hypot(dx, dz);
+      const last = tg.idx >= tg.pts.length - 1;
+      if (d <= (last ? Math.max(0.14, step) : Math.max(0.24, step))) {
+        if (!last) { tg.idx++; tg.stuck = 0; moved = true; }
+        else {
+          const c = center.collide(tg.x, tg.z, cur.x, cur.z);
+          avatar.root.position.x = c.x; avatar.root.position.z = c.z;
+          const cb = tg.onDone; move.target = null; stopAvatarWalk(); if (cb) cb();
+        }
       } else {
         const mv = applyMove(dx / d, dz / d, step, rdt);
         if (mv < step * 0.25) tg.stuck += rdt; else tg.stuck = Math.max(0, tg.stuck - rdt * 0.6);
@@ -302,9 +350,9 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     const dir = btn.dataset.dir;
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      if (dir === 'stop') { stopMoving(); if (cmdBusy) cancelCommands(); btn.classList.add('active'); return; }
+      if (dir === 'stop') { stopMoving(); if (queue.busy) cancelCommands(); btn.classList.add('active'); return; }
       const v = PAD_DIRS[dir]; if (!v) return;
-      if (cmdBusy) cancelCommands();
+      if (queue.busy) cancelCommands();
       if (move.walk || move.target) { move.walk = null; move.target = null; }
       move.pad.x = v[0]; move.pad.y = v[1]; move.pad.active = true;
       padHold = { dir, startT: performance.now() };
@@ -338,18 +386,29 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     if (hit.kind === 'zone') { visitZone(hit.id); }
     else if (hit.kind === 'exit') { visitExit(); }
     else if (hit.kind === 'floor') {
-      if (cmdBusy) cancelCommands();
+      if (queue.busy) cancelCommands();
       move.walk = null; move.keys.clear();
       walkTarget(hit.x, hit.z);
     }
   });
 
   // ============================================================
-  // 음성 이동 · 동작 명령
+  // 음성 이동 · 동작 명령 — 연속 행동 체인 (공통 action-queue.js)
   // ============================================================
-  const cmdQueue = [];
-  let cmdBusy = false;
   let cmdRecog = null, cmdListening = false;
+  let pendingWalk = null, pendingWalkDir = null;
+  function settlePending(v) {
+    if (pendingWalk) { const f = pendingWalk; pendingWalk = null; f(v); }
+    if (pendingWalkDir) { const f = pendingWalkDir; pendingWalkDir = null; f(v); }
+  }
+  function cancelMotion() {
+    move.walk = null; move.target = null;
+    if (avatar.moveActive) avatar.cancelMove();
+    stopAvatarWalk();
+    settlePending(false);
+  }
+  const queue = createActionQueue({ onCancel: cancelMotion });
+  function cancelCommands() { queue.cancel(); }
 
   function setVoicePanel(open) {
     voicePanel.hidden = !open;
@@ -374,86 +433,180 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   }
   renderVoiceChips();
 
-  function cancelCommands() { cmdQueue.length = 0; cmdBusy = false; }
+  function walkTargetAsync(x, z, { via = null } = {}) {
+    return new Promise((resolve) => {
+      settlePending(false);
+      pendingWalk = resolve;
+      walkTarget(x, z, () => { const f = pendingWalk; pendingWalk = null; if (f) f(true); }, via);
+    });
+  }
+  function dirWalkAsync(ix, iz, dist = 2.8) {
+    return new Promise((resolve) => {
+      settlePending(false);
+      pendingWalkDir = resolve;
+      startDirWalk(ix, iz, dist, () => { const f = pendingWalkDir; pendingWalkDir = null; if (f) f(true); });
+    });
+  }
+  function nearestBench() {
+    const list = center.benches || []; let best = null, bd = 1e9;
+    const p = avatar.root.position;
+    list.forEach((b) => { const d = Math.hypot(b.x - p.x, b.z - p.z); if (d < bd) { bd = d; best = b; } });
+    return best;
+  }
+  // 농구공 슛 이펙트 (체육관이면 골대(10.3, 2.62, -2.55)로 포물선)
+  let ballFx = null;
+  function throwBall() {
+    if (ballFx) { try { ballFx.stop(); } catch (_) {} ballFx = null; }
+    const from = avatar.root.position.clone(); from.y = 1.55;
+    const geo = new THREE.SphereGeometry(0.13, 16, 12);
+    const mat = new THREE.MeshStandardMaterial({ color: '#ea580c', roughness: 0.75 });
+    const ball = new THREE.Mesh(geo, mat); ball.castShadow = true;
+    engine.scene.add(ball);
+    ball.position.copy(from);
+    const to = new THREE.Vector3(10.3, 2.62, -2.55);
+    const inGym = from.x > 5.5;
+    const dur = 0.95; let bt = 0;
+    const stopFn = engine.onUpdate((dt) => {
+      bt += dt; const k = Math.min(1, bt / dur);
+      if (inGym) {
+        ball.position.set(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k + Math.sin(k * Math.PI) * 1.45, from.z + (to.z - from.z) * k);
+      } else {
+        ball.position.set(from.x, from.y + Math.sin(k * Math.PI) * 1.5, from.z);
+      }
+      ball.rotation.x += dt * 9;
+      if (k >= 1) { try { engine.scene.remove(ball); geo.dispose(); mat.dispose(); stopFn(); } catch (_) {} ballFx = null; }
+    });
+    ballFx = { stop: () => { try { engine.scene.remove(ball); geo.dispose(); mat.dispose(); stopFn(); } catch (_) {} ballFx = null; } };
+  }
+
   function runCommands(cmds) {
     if (!cmds || !cmds.length) return;
     if (cmds[0].kind === 'stop') {
       cancelCommands(); stopMoving(); setBubble(`⏹️ ${t('play.cmdStop')}`);
-      if (cmds.length > 1) { cmds.slice(1).forEach((c) => cmdQueue.push(c)); nextCommand(); }
+      if (cmds.length > 1) runCommands(cmds.slice(1));
       return;
     }
-    cmds.forEach((c) => cmdQueue.push(c));
-    if (!cmdBusy) nextCommand();
+    const list = cmds.map((c, i) => ({ ...c, chainIndex: c.chainIndex ?? i, chainLast: c.chainLast ?? (i === cmds.length - 1) }));
+    queue.run(list.map((cmd) => ({ label: cmd.label || cmd.clause || '', run: (ctx) => runChainCommand(cmd, ctx) })));
   }
-  function nextCommand() {
-    if (cleanedUp) { cancelCommands(); return; }
-    const cmd = cmdQueue.shift();
-    if (!cmd) { cmdBusy = false; return; }
-    cmdBusy = true;
-    const done = (delay = 0) => { setTimeout(() => { if (!cleanedUp) nextCommand(); }, delay); };
-    if (cmd.kind === 'walk') {
-      setBubble(`👣 ${cmd.label}`);
-      startDirWalk(cmd.vec[0], cmd.vec[1], 2.8, () => done(60));
-    } else if (cmd.kind === 'goto') {
-      const d = DEST[cmd.dest]; if (!d) { done(0); return; }
-      if (cmd.dest === 'exit' && state.stamps < STAMP_TOTAL) {
-        toast(t('play.exitLockedToast', { n: state.stamps }));
-        setBubble(t('play.descExitLocked', { n: STAMP_TOTAL - state.stamps, have: state.stamps }));
-        done(200); return;
-      }
-      setBubble(`${d.emoji} ${t('play.cmdGoing')} ${d.label}`);
-      if (cmd.dest === 'exit') {
-        walkTarget(d.x, d.z, () => { setBubble(t('play.exitArrive')); done(80); setTimeout(() => { if (!cleanedUp && !state.finished) escapeRun(); }, 280); });
-      } else if (ZONE_IDS.includes(cmd.dest)) {
-        walkTarget(d.x, d.z, () => {
-          if (state.zonesDone.has(cmd.dest)) { setBubble(t('play.alreadyDone')); done(120); }
-          else { setBubble(t('play.zoneArrive', { name: zoneById(cmd.dest).ko })); done(60); openZone(cmd.dest); }
-        });
-      } else {
-        walkTarget(d.x, d.z, () => done(80));
-      }
-    } else if (cmd.kind === 'stop') {
-      stopMoving(); setBubble(`⏹️ ${t('play.cmdStop')}`); done(120);
-    } else if (cmd.kind === 'quiz') {
-      const z = recommendedZone();
-      if (!z) { setBubble(t('play.descExit')); done(120); return; }
-      openZone(z.id); done(400);
-    } else if (cmd.kind === 'action') {
-      doCommandAction(cmd); done(480);
-    } else done(0);
-  }
-  function doCommandAction(cmd) {
+
+  async function runAction(cmd, ctx) {
+    if (cmd.actionId === 'sit') {
+      if (avatar.isSeated) { await ctx.sleep(80); return; }
+      const bench = nearestBench();
+      if (!bench) { setBubble(t('voice.sat')); await ctx.sleep(160); return; }
+      setBubble(`🪑 ${t('vmove.goingBench')}`);
+      const front = { x: bench.x, z: bench.z - 1.15 };
+      await walkTargetAsync(front.x, front.z, { via: routeVia(avatar.root.position, front) });
+      if (ctx.cancelled()) return;
+      // 좌판 윗면(y=0.53)에 정확히 착석 — lift 0.455 로 엉덩이가 좌판에 닿게 보정
+      avatar.sitOn({ x: bench.x, y: bench.seatTop, z: bench.z + 0.02, rotY: 0, lift: 0.455 });
+      seatedBench = bench;
+      toast(t('voice.sat'));
+      await ctx.sleep(520);
+      return;
+    }
+    if (cmd.actionId === 'stand') {
+      if (avatar.isSeated) { standIfSeated(); avatar.play('stand'); }
+      else avatar.play('stand');
+      toast(t('voice.stood'));
+      await ctx.sleep(460);
+      return;
+    }
     stopMoving();
     avatar.play(cmd.anim);
     setBubble(`${cmd.emoji} ${cmd.ko}`);
     sfx.sfxTap();
     if (cmd.actionId === 'wave') toast(t('voice.waved'));
-    else if (cmd.actionId === 'sit') toast(t('voice.sat'));
-    else if (cmd.actionId === 'stand') toast(t('voice.stood'));
     else if (cmd.actionId === 'greet') toast(t('voice.bowed'));
     else if (cmd.actionId === 'cheer') toast(t('voice.cheered'));
+    else if (cmd.actionId === 'shoot') { throwBall(); toast(t('vmove.shoot')); }
+    await ctx.sleep(cmd.actionId === 'shoot' ? 900 : 480);
   }
 
+  async function runChainCommand(cmd, ctx) {
+    if (cmd.kind === 'stop') { stopMoving(); setBubble(`⏹️ ${t('play.cmdStop')}`); await ctx.sleep(120); return; }
+    if (cmd.kind === 'walk') {
+      setBubble(`👣 ${cmd.label}`);
+      await dirWalkAsync(cmd.vec[0], cmd.vec[1], 2.8);
+      await ctx.sleep(60);
+      return;
+    }
+    if (cmd.kind === 'goto') {
+      const d = DEST[cmd.dest]; if (!d) return;
+      if (cmd.dest === 'exit' && state.stamps < STAMP_TOTAL) {
+        toast(t('play.exitLockedToast', { n: state.stamps }));
+        setBubble(t('play.descExitLocked', { n: STAMP_TOTAL - state.stamps, have: state.stamps }));
+        await ctx.sleep(200); return;
+      }
+      setBubble(`${d.emoji} ${t('play.cmdGoing')} ${d.label}`);
+      if (avatar.isSeated) { standIfSeated(); await ctx.sleep(180); }
+      await walkTargetAsync(d.x, d.z, { via: routeVia(avatar.root.position, d) });
+      if (ctx.cancelled()) return;
+      if (cmd.dest === 'exit') {
+        setBubble(t('play.exitArrive'));
+        await ctx.sleep(80);
+        await ctx.sleep(280);
+        if (!ctx.cancelled() && !cleanedUp && !state.finished) escapeRun();
+        return;
+      }
+      if (ZONE_IDS.includes(cmd.dest)) {
+        const kd = center.zoneDir[cmd.dest];
+        if (kd) avatar.faceTo(kd.kiosk.position.x, kd.kiosk.position.z, true);
+        if (cmd.look || !cmd.chainLast) {
+          setBubble(t('play.zoneArrive', { name: zoneById(cmd.dest).ko }));
+          await ctx.sleep(260);
+        } else if (state.zonesDone.has(cmd.dest)) { setBubble(t('play.alreadyDone')); await ctx.sleep(120); }
+        else { setBubble(t('play.zoneArrive', { name: zoneById(cmd.dest).ko })); await ctx.sleep(60); openZone(cmd.dest); }
+      } else { await ctx.sleep(80); }
+      return;
+    }
+    if (cmd.kind === 'quiz') {
+      const z = recommendedZone();
+      if (!z) { setBubble(t('play.descExit')); await ctx.sleep(120); return; }
+      openZone(z.id); await ctx.sleep(400); return;
+    }
+    if (cmd.kind === 'action') { await runAction(cmd, ctx); return; }
+    await ctx.sleep(0);
+  }
+
+  function handleCommandText(text) {
+    const cmds = parseChainCommands(text);
+    if (!cmds.length) {
+      setBubble(`${t('play.cmdUnknown')}${text ? ` (${text})` : ''}`);
+      toast(t('voice.unknown'), 2600);
+      return [];
+    }
+    runCommands(cmds);
+    return cmds;
+  }
   function handleCommandHeard(alts) {
     const list = (Array.isArray(alts) ? alts : [alts]).filter(Boolean).map(String);
     const text = list[0] || '';
     if (voiceHeardEl) voiceHeardEl.textContent = text ? t('play.voiceHeard', { text }) : '';
     if (!list.length) return;
     for (const alt of list) {
-      const cmds = parseCommands(alt);
-      if (cmds.length) { runCommands(cmds); return; }
+      const cmds = parseChainCommands(alt);
+      if (cmds.length) { if (vcmdInput) vcmdInput.value = alt; runCommands(cmds); return; }
     }
     setBubble(`${t('play.cmdUnknown')}${text ? ` (${text})` : ''}`);
     toast(t('voice.unknown'), 2600);
   }
-  function stopCmdListenUI() { cmdListening = false; voiceMicBtn.classList.remove('listening'); voiceMicBtn.textContent = t('play.voiceMic'); }
-  voiceMicBtn.addEventListener('click', () => {
+
+  function setCmdListenUI() {
+    const label = cmdListening ? t('voice.listening') : t('play.voiceMic');
+    [voiceMicBtn, vcmdMic].forEach((b) => { if (!b) return; b.classList.toggle('listening', cmdListening); });
+    if (voiceMicBtn) voiceMicBtn.textContent = label;
+    if (vcmdMic) vcmdMic.textContent = cmdListening ? '🎙️' : '🎤';
+  }
+  function stopCmdListenUI() { cmdListening = false; setCmdListenUI(); if (avatar.animName === 'listen') avatar.stop(); }
+  function toggleCmdListen() {
     if (cmdListening) { try { cmdRecog && cmdRecog.stop(); } catch (_) {} stopCmdListenUI(); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast(t('voice.unsupported'), 2800); return; }
     try { cmdRecog = new SR(); } catch (_) { toast(t('voice.unsupported'), 2800); return; }
     cmdRecog.lang = 'ko-KR'; cmdRecog.interimResults = false; cmdRecog.maxAlternatives = 3; cmdRecog.continuous = false;
-    cmdRecog.onstart = () => { cmdListening = true; voiceMicBtn.classList.add('listening'); voiceMicBtn.textContent = t('voice.listening'); avatar.play('listen'); };
+    cmdRecog.onstart = () => { cmdListening = true; setCmdListenUI(); avatar.play('listen'); };
     cmdRecog.onresult = (ev) => {
       const alts = [];
       for (let i = 0; i < ev.results.length; i++) for (let j = 0; j < ev.results[i].length; j++) alts.push(ev.results[i][j].transcript);
@@ -468,6 +621,50 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     };
     cmdRecog.onend = () => { stopCmdListenUI(); if (avatar.animName === 'listen') avatar.stop(); };
     try { cmdRecog.start(); } catch (_) { toast(t('voice.denied'), 2600); }
+  }
+  voiceMicBtn.addEventListener('click', toggleCmdListen);
+
+  // ============================================================
+  // 공통 2모드 조작 — [🎤 말로 움직이기 | ⌨️ 자판으로 움직이기] + 큰 명령 입력창
+  // ============================================================
+  function renderVcmdChips() {
+    const html = [];
+    CHAIN_CHIPS.forEach(([k, cmd]) => html.push(`<button type="button" class="vcmd-chip chain" data-text="${esc(cmd)}">${esc(t(k))}</button>`));
+    quickMoveCommands().forEach((c) => html.push(`<button type="button" class="vcmd-chip ${c.kind === 'stop' ? 'stop' : ''}" data-qid="${esc(c.id)}">${esc(c.chip)}</button>`));
+    quickActionCommands().forEach((c) => html.push(`<button type="button" class="vcmd-chip action" data-qid="${esc(c.id)}">${esc(c.chip)}</button>`));
+    html.push(`<button type="button" class="vcmd-chip action" data-text="슛 해">🏀 ${esc(t('vmode.chipShoot'))}</button>`);
+    vcmdChips.innerHTML = html.join('');
+    vcmdChips.querySelectorAll('.vcmd-chip').forEach((b) => b.addEventListener('click', () => {
+      sfx.sfxTap();
+      if (b.dataset.qid) {
+        const cmd = findQuickCommand(b.dataset.qid); if (!cmd) return;
+        if (voiceHeardEl) voiceHeardEl.textContent = `👉 ${cmd.label}`;
+        cancelCommands(); stopMoving();
+        if (cmd.kind === 'stop') { setBubble(`⏹️ ${t('play.cmdStop')}`); return; }
+        runCommands([cmd]);
+      } else if (b.dataset.text) {
+        if (vcmdInput) vcmdInput.value = b.dataset.text;
+        submitVcmd(b.dataset.text);
+      }
+    }));
+  }
+  function submitVcmd(text) {
+    const txt = String(text || '').trim();
+    if (!txt) { try { vcmdInput.focus(); } catch (_) {} return; }
+    if (voiceHeardEl) voiceHeardEl.textContent = t('play.voiceHeard', { text: txt });
+    sfx.sfxTap();
+    handleCommandText(txt);
+  }
+  renderVcmdChips();
+  if (vcmdInput) vcmdInput.placeholder = t('vmode.inputPh');
+  if (vcmdSend) vcmdSend.setAttribute('aria-label', t('vmode.run'));
+  if (vcmdMic) { vcmdMic.setAttribute('aria-label', t('vmode.mic')); vcmdMic.title = t('vmode.mic'); }
+  vcmdSend?.addEventListener('click', () => submitVcmd(vcmdInput.value));
+  vcmdInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitVcmd(vcmdInput.value); } });
+  vcmdMic?.addEventListener('click', toggleCmdListen);
+  const vmode = mountModeToggle(vmodeHost, {
+    voiceLabel: `🎤 ${esc(t('vmode.voice'))}`, keyLabel: `⌨️ ${esc(t('vmode.key'))}`,
+    onChange: (m) => { if (m === 'key') { try { vcmdInput && vcmdInput.blur(); } catch (_) {} setVoicePanel(false); } },
   });
 
   // ============================================================
@@ -607,9 +804,11 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     if (state.zonesDone.has(id)) { toast(t('play.alreadyDone')); return; }
     const s = STATIONS[id]; const p = avatar.root.position;
     if (Math.hypot(p.x - s.x, p.z - s.z) < 1.35) { openZone(id); return; }
-    if (cmdBusy) cancelCommands();
+    if (queue.busy) cancelCommands();
+    standIfSeated();
     setBubble(`👣 ${t('play.cmdGoing')} ${z.ko}`);
-    walkTarget(s.x, s.z, () => { setBubble(t('play.zoneArrive', { name: z.ko })); openZone(id); });
+    const via = routeVia(avatar.root.position, s);
+    walkTarget(s.x, s.z, () => { setBubble(t('play.zoneArrive', { name: z.ko })); openZone(id); }, via);
   }
 
   function openZone(id) {
@@ -625,7 +824,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       const now = state.zoneStamps[id];
       return `<div class="quiz-dots">${Array.from({ length: goal }, (_, i) => `<span class="qdot ${i < now ? 'ok' : (i === now ? 'on' : '')}"></span>`).join('')}</div>`;
     };
-    openModal(`<button type="button" class="x" data-close aria-label="${esc(t('common.close'))}">✕</button><div class="quiz-inner" id="quiz-inner"></div>`, {
+    openModal(`<button type="button" class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button><div class="quiz-inner" id="quiz-inner"></div>`, {
       cls: 'quiz-modal', onMount: () => paintQ(),
     });
     document.querySelector('#modal-root .x')?.addEventListener('click', () => { activeZone = null; });
@@ -731,12 +930,14 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     }
     const s = STATIONS.exit; const p = avatar.root.position;
     if (Math.hypot(p.x - s.x, p.z - s.z) < 1.7) { escapeRun(); return; }
-    if (cmdBusy) cancelCommands();
+    if (queue.busy) cancelCommands();
+    standIfSeated();
     setBubble(`${t('play.cmdGoing')} 🚪 EXIT`);
+    const via = routeVia(avatar.root.position, s);
     walkTarget(s.x, s.z, () => {
       setBubble(t('play.exitArrive'));
       setTimeout(() => { if (!cleanedUp && !state.finished) escapeRun(); }, 260);
-    });
+    }, via);
   }
   function escapeRun() {
     if (state.finished) return;
@@ -778,7 +979,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     const barRow = (s) => `<div class="cbar-row"><span class="lb">${s.zone.emoji} ${esc(s.zone.short)}</span><span class="bar"><i style="width:${s.pct}%;background:${s.pct >= 70 ? 'linear-gradient(90deg,#52dfa1,#16a566)' : 'linear-gradient(90deg,#ffb07a,#e2564a)'}"></i></span><span>${s.pct}%</span></div>`;
     openModal(`
       <div class="quiz-result">
-        <button class="x" data-close>✕</button>
+        <button class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button>
         <div class="big">🎉</div>
         <h2>${esc(t('play.completeTitle'))}</h2>
         <p>${esc(t('play.completeSub'))}</p>
@@ -870,7 +1071,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   }
 
   window.__uyfPlay = {
-    state, center, avatar, engine, orbit,
+    state, center, avatar, engine, orbit, queue, vmode, benches: center.benches,
     get plans() { return plans; },
     get currentQ() { return currentQ; },
     get activeZone() { return activeZone; },
@@ -879,8 +1080,10 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       openZone, visitZone, visitExit, escapeRun, visitExitNow: () => visitExit(), leave,
       walkTarget, startDirWalk, stopMoving,
       runCommand(text) { const cmds = parseCommands(text); runCommands(cmds); return cmds; },
+      runChain(text) { const cmds = parseChainCommands(text); runCommands(cmds); return cmds; },
       parse(text) { return parseCommands(text).map((c) => ({ kind: c.kind, id: c.id, dest: c.dest, actionId: c.actionId, label: c.label })); },
-      cancelCommands, stopMoving,
+      parseChain(text) { return parseChainCommands(text).map((c) => ({ kind: c.kind, id: c.id, dest: c.dest, actionId: c.actionId, label: c.label, chainLast: c.chainLast })); },
+      cancelCommands, stopMoving, standIfSeated,
       quick(id) { const c = findQuickCommand(id); if (c) { cancelCommands(); stopMoving(); runCommands([c]); } return c; },
       answerText(choice) { const b = document.querySelector(`#quiz-opts .quiz-opt[data-i="${choice}"]`); if (b) b.click(); },
       nextBtn() { const b = document.querySelector('#quiz-next-btn'); if (b) b.click(); },
@@ -894,6 +1097,8 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     if (cleanedUp) return;
     cleanedUp = true;
     clearInterval(timerId);
+    try { queue.cancel(); } catch (_) {}
+    try { if (ballFx) ballFx.stop(); } catch (_) {}
     try { cmdRecog && cmdRecog.stop(); } catch (_) {}
     window.removeEventListener('keydown', onKeyDown, true);
     window.removeEventListener('keyup', onKeyUp, true);

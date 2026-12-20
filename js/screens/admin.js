@@ -1,13 +1,13 @@
 // 의왕시청소년수련관 3D 체험관 — 전용 관리자
 // (불빛 순서 가이드 · 샘플 데이터 24명·60+세션 · 프로그램별 분석 · 주간 그래프 · 엑셀 5시트)
-import { t, esc } from '../core/i18n.js?v=20261220-desk3';
-import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261220-desk3';
-import * as store from '../core/store.js?v=20261220-desk3';
-import { openModal, toast, fmtDate, fmtDur, fmtTime } from '../core/ui.js?v=20261220-desk3';
-import { exportExcel } from '../core/excel.js?v=20261220-desk3';
-import { QUESTIONS, auditBank, bankCount, questionsByZone } from '../data/questions.js?v=20261220-desk3';
-import { ZONES, ZONE_IDS, zoneById, STAMP_TOTAL } from '../data/center.js?v=20261220-desk3';
-import { RESEARCH } from '../data/sources.js?v=20261220-desk3';
+import { t, esc } from '../core/i18n.js?v=20261220-vmove1';
+import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261220-vmove1';
+import * as store from '../core/store.js?v=20261220-vmove1';
+import { openModal, toast, fmtDate, fmtDur, fmtTime, ICON_X } from '../core/ui.js?v=20261220-vmove1';
+import { exportExcel } from '../core/excel.js?v=20261220-vmove1';
+import { QUESTIONS, auditBank, bankCount, questionsByZone } from '../data/questions.js?v=20261220-vmove1';
+import { ZONES, ZONE_IDS, zoneById, STAMP_TOTAL } from '../data/center.js?v=20261220-vmove1';
+import { RESEARCH } from '../data/sources.js?v=20261220-vmove1';
 
 const TABS = ['dash', 'students', 'programs', 'log', 'hub'];
 const TAB_KEY = { dash: 'admin.tabDash', students: 'admin.tabStudents', programs: 'admin.tabPrograms', log: 'admin.tabLog', hub: 'admin.tabHub' };
@@ -83,7 +83,7 @@ export function mountAdmin(root, { rerender, query = {} } = {}) {
       <div class="kpi"><div class="kl">${esc(t('admin.kpiStudents'))}</div><div class="kv">${s.learners}</div><div class="ks">${esc(t('common.people'))}</div></div>
       <div class="kpi"><div class="kl">${esc(t('admin.kpiPlays'))}</div><div class="kv">${s.playsCount}</div><div class="ks">${esc(t('admin.demoBadge'))} ${s.demoCount} · ${esc(t('admin.tabLog'))} ${s.realCount}</div></div>
       <div class="kpi"><div class="kl">${esc(t('admin.kpiTime'))}</div><div class="kv">${Math.round(s.ms / 60000)}<span style="font-size:13px">${esc(t('common.min'))}</span></div><div class="ks">${esc(fmtTime(s.ms))}</div></div>
-      <div class="kpi"><div class="kl">${esc(t('admin.kpiScore'))}</div><div class="kv">${s.avgScore}</div><div class="ks">${esc(t('admin.kpiPlays'))}</div></div>
+      <div class="kpi"><div class="kl">${esc(t('admin.kpiScore'))}</div><div class="kv">${s.avgScore}</div><div class="ks">${esc(t('admin.kpiScoreSub'))}</div></div>
       <div class="kpi"><div class="kl">${esc(t('admin.kpiAcc'))}</div><div class="kv">${s.acc}%</div><div class="ks">${s.totalCorrect}/${s.totalQuestions}</div></div>
       <div class="kpi"><div class="kl">${esc(t('admin.kpiRate'))}</div><div class="kv">${s.completionRate}%</div><div class="ks">${s.completed}/${s.playsCount}</div></div>
     </div>`;
@@ -125,7 +125,7 @@ export function mountAdmin(root, { rerender, query = {} } = {}) {
   function programTable(s) {
     return `<div class="tbl-scroll"><table class="data prog-table">
       <thead><tr>
-        <th>${esc(t('admin.colProgram'))}</th><th>${esc(t('admin.colPlayers'))}</th><th>${esc(t('admin.colSessions'))}</th>
+        <th>${esc(t('admin.colProgram'))}</th><th>${esc(t('admin.colPlayers'))}</th><th>${esc(t('admin.colAttempts'))}</th>
         <th>${esc(t('admin.progAccuracy'))}</th><th>${esc(t('admin.colAvgTime'))}</th><th>${esc(t('admin.progCompletion'))}</th>
       </tr></thead>
       <tbody>
@@ -248,7 +248,7 @@ export function mountAdmin(root, { rerender, query = {} } = {}) {
               <p class="pc-desc">${esc(t(z.descKey))}</p>
               <div class="pc-grid">
                 <div><b>${p.players}</b><span>${esc(t('admin.progParticipants'))}</span></div>
-                <div><b>${p.sessions}</b><span>${esc(t('admin.progSessions'))}</span></div>
+                <div><b>${p.sessions}</b><span>${esc(t('admin.progAttempts'))}</span></div>
                 <div><b>${p.pct}%</b><span>${esc(t('admin.progAccuracy'))}</span></div>
                 <div><b>${esc(fmtDur(p.avgTimeMs))}</b><span>${esc(t('admin.progAvgTime'))}</span></div>
                 <div><b>${p.completionRate}%</b><span>${esc(t('admin.progCompletion'))}</span></div>
@@ -275,7 +275,7 @@ export function mountAdmin(root, { rerender, query = {} } = {}) {
 
   function showAllQuestions() {
     openModal(`
-      <button class="x" data-close>✕</button>
+      <button class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button>
       <h3>${esc(t('admin.bankAll'))} <span class="sub" style="font-size:13px;color:var(--ink2)">${QUESTIONS.length}</span></h3>
       <div style="max-height:60vh;overflow:auto;margin-top:10px">
         ${QUESTIONS.map((q) => `<div class="q-item"><span>${esc(q.q)} <small>[${esc(zoneShort(q.zone))} · ${q.level === 'm' ? '중등' : '초등'}]</small></span><small style="white-space:normal;text-align:right">→ ${esc(q.options[q.answer])}</small></div>`).join('')}
@@ -322,7 +322,7 @@ export function mountAdmin(root, { rerender, query = {} } = {}) {
     }).join('');
     const rows = (p.answers || []).map((a, i) => `<div class="q-item"><span>${i + 1}. ${esc(a.qid)} <small>[${esc(zoneShort(a.zone))}]</small></span><small style="color:${a.correct ? '#0c7a4c' : '#b02a1f'};font-weight:900">${a.correct ? 'O' : 'X'}</small></div>`).join('');
     openModal(`
-      <button class="x" data-close>✕</button>
+      <button class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button>
       <h3>${esc(t('admin.detailTitle'))}</h3>
       <p>${esc(p.learner || '—')}${p.grade ? ' · ' + esc(p.grade) : ''} · ${p.mode === 'quiz' ? esc(t('mode.quiz')) : '3D'} · ⭐ ${p.score || 0} · ${p.mode === 'quiz' ? '' : `🏆 ${Number(p.stamps) || 0}/${p.stampsTotal || STAMP_TOTAL} · `}${esc(fmtTime(p.durationMs))} · ${p.completed ? '✅' : '—'}</p>
       <div style="margin-top:10px">${byZone}</div>

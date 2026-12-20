@@ -1,9 +1,9 @@
 // 의왕시청소년수련관 3D 체험관 — 공통 헤더(← PLAY ON 3D · 🏠 홈) · 출처 · 사용법 · 푸터
-import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js?v=20261220-desk3';
-import { openModal } from '../core/ui.js?v=20261220-desk3';
-import { AI_IMAGES, PHOTO_SOURCES, CODE_SOURCES } from '../data/sources.js?v=20261220-desk3';
-import { installButtonHtml, mountInstallButtons } from '../core/pwa.js?v=20261220-desk3';
-import { getBranding } from '../core/store.js?v=20261220-desk3';
+import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js?v=20261220-vmove1';
+import { openModal, ICON_X } from '../core/ui.js?v=20261220-vmove1';
+import { AI_IMAGES, PHOTO_SOURCES, CODE_SOURCES } from '../data/sources.js?v=20261220-vmove1';
+import { installButtonHtml, mountInstallButtons } from '../core/pwa.js?v=20261220-vmove1';
+import { getBranding } from '../core/store.js?v=20261220-vmove1';
 
 export const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/rentals';
 export const HUB_HOME = 'https://henry88587113-tech.github.io/playon-3d/#/';
@@ -87,7 +87,7 @@ export function openSources() {
       <td><a href="${esc(s.page)}" target="_blank" rel="noopener">Wikimedia</a></td>
     </tr>`).join('');
   openModal(`
-    <button class="x" data-close>✕</button>
+    <button class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button>
     <h3>${esc(t('src.title'))}</h3>
     <p>${esc(t('src.sub'))}</p>
     <p style="margin-top:10px;font-weight:900;color:var(--navy)">${esc(t('src.ai'))}</p>
@@ -117,7 +117,7 @@ export function openSources() {
 
 export function openHowTo() {
   openModal(`
-    <button class="x" data-close>✕</button>
+    <button class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button>
     <h3>${esc(t('how.title'))}</h3>
     <div class="pwa-steps" style="margin-top:12px">
       ${[1, 2, 3, 4].map((i) => `

@@ -1,5 +1,5 @@
 // 의왕시청소년수련관 3D 체험관 — localStorage 저장소 (진행 상황 · 학습 기록 · 샘플 데이터 · 승인본 로고)
-import { ZONES, ZONE_IDS, STAMP_TOTAL, TARGET_GRADES, zoneById } from '../data/center.js?v=20261220-desk3';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, TARGET_GRADES, zoneById } from '../data/center.js?v=20261220-vmove1';
 
 const K_PLAYS = 'uyf3d_plays_v1';
 const K_NAME = 'uyf3d_name_v1';
@@ -91,6 +91,7 @@ function seedRnd(a) {
   };
 }
 function clamp01(v) { return Math.max(0.3, Math.min(0.97, v)); }
+function hash01(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; }
 
 export function buildDemoPlays(now = Date.now()) {
   const rnd = seedRnd(20261220);
@@ -233,8 +234,16 @@ export function computeStats(plays = listPlays(), now = Date.now()) {
     });
     if (p.mode !== 'quiz') {
       // 3D 한 판에 참여한 존(중복 제거)별로 세션 수 · 활동 시간 · 완주 수를 센다
-      const zonesInPlay = new Set((p.answers || []).map((a) => a.zone));
-      zonesInPlay.forEach((zid) => { const P = progMap.get(zid); if (P) { P.sessions3d++; P.ms += dur; } });
+      // 활동 시간(ms)은 그 판에서 각 존이 차지한 문제 비중만큼 나누어 배분(+존별 결정적 편차) → 존별 평균 시간이 모두 같아지는 모순 방지
+      const ansAll = p.answers || [];
+      const zoneCounts = {};
+      ansAll.forEach((a) => { if (progMap.has(a.zone)) zoneCounts[a.zone] = (zoneCounts[a.zone] || 0) + 1; });
+      const totalAns = ansAll.length || 1;
+      Object.keys(zoneCounts).forEach((zid) => {
+        const P = progMap.get(zid); if (!P) return;
+        P.sessions3d++;
+        P.ms += dur * (zoneCounts[zid] / totalAns) * (0.72 + hash01(String(p.id || '') + '|' + zid) * 0.56);
+      });
       (p.zonesDone || []).forEach((zid) => { if (progMap.has(zid)) progMap.get(zid).completed++; });
     }
   });

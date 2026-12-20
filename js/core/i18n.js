@@ -1,5 +1,5 @@
 // 의왕시청소년수련관 3D 체험관 — 7개국어(i18n) 엔진 (KO · EN · JA · ZH · VI · ID · ES)
-import { DICT, LANGS } from '../data/i18n-dict.js?v=20261220-desk3';
+import { DICT, LANGS } from '../data/i18n-dict.js?v=20261220-vmove1';
 
 const IDX = { en: 1, ja: 2, zh: 3, vi: 4, id: 5, es: 6 };
 const LS_KEY = 'uyf3d_lang_v1';

@@ -1,5 +1,5 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 청소년 체험자 아바타 (걷기/자유 이동/앉기/일어서기/손 흔들기/인사/신나기)
-import { THREE } from './engine.js?v=20261220-desk3';
+import { THREE } from './engine.js?v=20261220-vmove1';
 
 const SKIN = '#f7cfa8';
 const HAIR = '#2b1d16';
@@ -153,10 +153,20 @@ export function createAvatar(opts = {}) {
       p.torsoX = 0.04;
     },
     sit(p) {
-      p.hipY = 0.52; p.thighRX = -1.45; p.thighLX = -1.45;
+      // lift: 좌판 높이만큼 root.y 를 올린 만큼 엉덩이를 그만큼 내려 좌판에 정확히 붙임
+      p.hipY = 0.52 - (anim.lift || 0); p.thighRX = -1.45; p.thighLX = -1.45;
       p.kneeRX = 1.4; p.kneeLX = 1.4;
       p.shRX = 0.35; p.shLX = 0.35; p.elRX = -0.7; p.elLX = -0.7;
       p.torsoX = 0.06;
+    },
+    shoot(p, ph) {
+      // 농구 슛: 살짝 무릎을 굽혔다가 두 팔을 위로 뻗으며 점프
+      const k = Math.sin(Math.min(1, ph) * Math.PI);
+      p.shRX = -2.5 * k; p.shLX = -2.5 * k; p.shRZ = 0.25; p.shLZ = -0.25;
+      p.elRX = -0.1; p.elLX = -0.1;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI)) * 0.22;
+      p.thighRX = -0.2 * k; p.thighLX = -0.2 * k; p.kneeRX = 0.25 * k; p.kneeLX = 0.25 * k;
+      p.torsoX = -0.06 * k; p.headX = -0.2 * k;
     },
     stand(p, ph, t) {
       p.hipY = 0.86 + Math.sin(ph * Math.PI) * 0.02;
@@ -179,15 +189,37 @@ export function createAvatar(opts = {}) {
   const ANIM_META = {
     idle: { dur: 0, loop: true }, walk: { dur: 0, loop: true }, listen: { dur: 2.4 }, greet: { dur: 1.8 },
     point: { dur: 1.6 }, sit: { dur: 0.5, loop: true }, stand: { dur: 0.5 }, bow: { dur: 1.2 },
-    celebrate: { dur: 0, loop: true },
+    shoot: { dur: 0.95 }, celebrate: { dur: 0, loop: true },
   };
 
-  function play(name, { onEnd = null } = {}) {
+  function play(name, { onEnd = null, lift = 0, hold = false } = {}) {
     const meta = ANIM_META[name] || ANIM_META.idle;
-    anim = { name: ANIMS[name] ? name : 'idle', t: 0, dur: meta.dur, onEnd, loop: !!meta.loop, startT: null };
+    anim = { name: ANIMS[name] ? name : 'idle', t: 0, dur: meta.dur, onEnd, loop: !!meta.loop, startT: null, lift, hold: !!hold };
   }
   function stop() {
-    anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+    anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null, lift: 0, hold: false };
+  }
+
+  // ---------- 좌판 높이 정확 착석 / 일어서기 ----------
+  let rise = null;
+  let seated = false;
+  function sitOn({ x, y, z, rotY = null, lift = 0.455, faceX = null, faceZ = null }) {
+    move.active = false; rise = null; faceTargetY = null;
+    root.position.set(x, y, z);
+    if (rotY != null) root.rotation.y = rotY;
+    else if (faceX != null) root.rotation.y = Math.atan2(faceX - x, faceZ - z);
+    seated = true;
+    play('sit', { lift, hold: true });
+  }
+  function standUp(floorY = 0, dur = 0.42) {
+    if (!seated) { rise = null; play('stand'); return; }
+    seated = false;
+    rise = { from: root.position.y, to: floorY, t: 0, dur };
+    play('stand', { lift: 0 });
+  }
+  function forceStand(floorY = 0) {
+    seated = false; rise = null; root.position.y = floorY;
+    if (anim.name === 'sit' || anim.name === 'stand') stop();
   }
 
   // ---------- 경로 따라 걷기 (자동 이동) ----------
@@ -195,6 +227,7 @@ export function createAvatar(opts = {}) {
   function walkPath(points, { speed = 2.3, onArrive = null } = {}) {
     const pts = points.map((p) => (p.isVector3 ? p.clone() : new THREE.Vector3(p.x, p.y ?? 0, p.z)));
     if (!pts.length) { onArrive && onArrive(); return; }
+    rise = null; seated = false;
     const cur = root.position.clone();
     const route = [cur, ...pts];
     const segLens = []; let tot = 0;
@@ -262,11 +295,17 @@ export function createAvatar(opts = {}) {
     legR.hip.rotation.x = pose.thighRX; legL.hip.rotation.x = pose.thighLX;
     legR.knee.rotation.x = pose.kneeRX; legL.knee.rotation.x = pose.kneeLX;
     bob.position.y = pose.rootY;
+    if (rise) {
+      rise.t += dt;
+      const rk = Math.min(1, rise.t / rise.dur);
+      root.position.y = rise.from + (rise.to - rise.from) * rk;
+      if (rk >= 1) rise = null;
+    }
     if (faceTargetY != null && !move.active) root.rotation.y = lerpAngle(root.rotation.y, faceTargetY, Math.min(1, dt * 6));
 
-    if (anim.dur && at >= anim.dur) {
+    if (anim.dur && at >= anim.dur && !anim.hold) {
       const cb = anim.onEnd;
-      anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+      anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null, lift: 0, hold: false };
       if (cb) cb();
     }
     anim.t = at;
@@ -282,8 +321,9 @@ export function createAvatar(opts = {}) {
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 
   return {
-    root, play, stop, walkPath, cancelWalk, cancelMove, faceTo, faceDir, setWalking, turn, update,
+    root, play, stop, walkPath, cancelWalk, cancelMove, faceTo, faceDir, setWalking, turn, update, sitOn, standUp, forceStand,
     get animName() { return anim.name; }, get isMoving() { return move.active; }, get moveActive() { return move.active; },
+    get isSeated() { return seated; },
     get position() { return root.position; }, setVestColor(c) { mVest.color.set(c); },
   };
 }

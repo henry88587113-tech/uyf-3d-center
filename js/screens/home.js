@@ -1,10 +1,10 @@
 // 의왕시청소년수련관 3D 체험관 — 홈(랜딩) 화면
-import { t, esc } from '../core/i18n.js?v=20261220-desk3';
-import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261220-desk3';
-import { ZONES, STAMP_TOTAL, CENTER_INFO } from '../data/center.js?v=20261220-desk3';
-import { QUESTIONS } from '../data/questions.js?v=20261220-desk3';
-import * as store from '../core/store.js?v=20261220-desk3';
-import { toast } from '../core/ui.js?v=20261220-desk3';
+import { t, esc } from '../core/i18n.js?v=20261220-vmove1';
+import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261220-vmove1';
+import { ZONES, STAMP_TOTAL, CENTER_INFO } from '../data/center.js?v=20261220-vmove1';
+import { QUESTIONS } from '../data/questions.js?v=20261220-vmove1';
+import * as store from '../core/store.js?v=20261220-vmove1';
+import { toast } from '../core/ui.js?v=20261220-vmove1';
 
 export function mountHome(root, { rerender }) {
   const prog = store.getProgress();
@@ -18,7 +18,7 @@ export function mountHome(root, { rerender }) {
     const have = Number(zs[z.id]) || 0;
     return `
       <div class="zone-card ${done ? 'done' : ''}" style="--zc:${z.color};--zl:${z.light}" data-zone-card="${z.id}">
-        <div class="zc-img"><img src="${z.photo}" alt="${esc(t(z.key))}" loading="lazy">
+        <div class="zc-img"><img src="${z.photo}" alt="${esc(t(z.key))}" decoding="async">
           <span class="zc-emoji">${z.emoji}</span>
           <span class="zc-goal">${esc(t('home.stamps', { n: z.stamps }))}</span>
           ${done ? `<span class="zc-done">${esc(t('home.zoneDone'))}</span>` : (have ? `<span class="zc-prog">${have}/${z.stamps}</span>` : '')}
@@ -117,8 +117,8 @@ export function mountHome(root, { rerender }) {
           </div>
         </div>
         <div class="feat">
-          <div class="fi">🎮 PLAY ON 3D</div>
-          <h3>PLAY ON 3D</h3>
+          <div class="fi">🎮</div>
+          <h3>${esc(t('admin.hubTitle').replace('🎮 ', ''))}</h3>
           <p>${esc(t('admin.hubDesc'))}</p>
           <div class="row" style="margin-top:10px"><a class="btn btn-white btn-sm" href="${HUB_URL}" target="_blank" rel="noopener">${esc(t('admin.hubBtn'))}</a></div>
         </div>
@@ -127,7 +127,7 @@ export function mountHome(root, { rerender }) {
 
     <section class="section">
       <div class="center-card">
-        <img src="./assets/hero-center.jpg" alt="청소년수련관 외관 예시 사진" loading="lazy">
+        <img src="./assets/hero-center.jpg" alt="청소년수련관 외관 예시 사진" decoding="async">
         <div>
           <h3>${esc(t('home.centerTitle'))}</h3>
           <p>${esc(t('home.centerDesc'))}</p>

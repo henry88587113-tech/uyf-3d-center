@@ -1,5 +1,5 @@
 // 의왕시청소년수련관 3D 체험관 — Three.js r160 렌더링 엔진 (로컬 번들 · 외부 CDN 없음)
-import * as THREE from '../vendor/three.module.min.js?v=20261220-desk3';
+import * as THREE from '../vendor/three.module.min.js?v=20261220-vmove1';
 export { THREE };
 
 export function createEngine(container) {

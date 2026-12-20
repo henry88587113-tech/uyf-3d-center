@@ -1,7 +1,7 @@
 // 의왕시청소년수련관 3D 체험관 — 밝고 활기찬 수련관 로비 + 4개 체험 존 + EXIT 3D 공간
 // (☕ 바리스타·진로 존 / 🏀 농구·풋살 체육관 존 / 📜 한국사·교양 존 / 🔬 실험과학·큐로봇 존 / 🚪 EXIT)
-import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261220-desk3';
-import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-desk3';
+import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261220-vmove1';
+import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-vmove1';
 
 // 걷기 가능 범위(로비 벽 안쪽) · 충돌 반경
 export const CENTER_BOUNDS = { minX: -13.5, maxX: 13.5, minZ: -9.5, maxZ: 9.3 };
@@ -245,7 +245,8 @@ export function createCenter(scene, { tex, engine = null } = {}) {
   potPlant(11.2, 0, 8.7, 1.0); addObstacle(10.7, 11.7, 8.2, 9.2);
   potPlant(-5.0, 0, -1.9, 0.9); addObstacle(-5.4, -4.6, -2.3, -1.5);
 
-  // 로비 벤치 2개
+  // 로비 벤치 2개 (좌판 윗면 y = 0.53 — 착석 지점)
+  const benches = [];
   function bench(x, z, rotY = 0) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
     const seat = std('#2f7dd1', { rough: 0.8 });
@@ -255,6 +256,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     box(0.1, 0.4, 0.5, leg, -0.9, 0.2, 0, { parent: g });
     box(0.1, 0.4, 0.5, leg, 0.9, 0.2, 0, { parent: g });
     root.add(g);
+    benches.push({ id: 'bench-' + (benches.length + 1), x, z, seatTop: 0.53, rotY });
   }
   bench(-3.4, 8.6, 0); addObstacle(-4.6, -2.2, 8.2, 9.0);
   bench(3.2, 8.7, 0); addObstacle(2.0, 4.4, 8.3, 9.1);
@@ -408,8 +410,9 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     // 존 바닥 (우드 플랭크)
     const zf = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 8.2), new THREE.MeshStandardMaterial({ map: tex.load('./assets/wood-floor.jpg', { repeat: [4, 4] }), color: '#f0dcc0', roughness: 0.6 }));
     zf.rotation.x = -Math.PI / 2; zf.position.set(-10.3, 0.02, 1.0); zf.receiveShadow = true; root.add(zf);
-    // 파티션 벽 (z=-3.1, 남쪽은 역사 존 벽면)
+    // 파티션 벽 (z=-3.1, 남쪽은 역사 존 벽면) — 가운데 통로(x -5.8~5.8)로만 뒤쪽 존에 들어감
     box(9.2, 4.3, 0.24, std('#f3e8d8', { rough: 0.9 }), -10.4, 2.15, -3.12);
+    addObstacle(-15.0, -5.8, -3.26, -2.98);
     // 벽돌 포인트 월 (뒤쪽 벽면 일부)
     const brick = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 3.4), new THREE.MeshStandardMaterial({ map: tex.load('./assets/brick.jpg', { repeat: [3, 1.4] }), roughness: 0.9 }));
     brick.position.set(-10.3, 1.9, -2.98); root.add(brick);
@@ -493,6 +496,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     const zone = zoneById('gym');
     // 파티션 벽 (z=-3.1)
     box(9.2, 4.3, 0.24, std('#e6eef8', { rough: 0.9 }), 10.4, 2.15, -3.12);
+    addObstacle(5.8, 15.0, -3.26, -2.98);
     // 코트 바닥 (절차적 우드 코트 + 라인)
     const courtTex = canvasTex(1024, 1024, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#e8c48a'); g.addColorStop(1, '#d9ad6a');
@@ -969,7 +973,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
   setExitOpen(false);
 
   return {
-    root, bounds: CENTER_BOUNDS, stations: STATIONS, obstacles, zoneDir,
+    root, bounds: CENTER_BOUNDS, stations: STATIONS, obstacles, zoneDir, benches,
     update, setZoneState, setExitOpen, setBranding, collide, freePoint, pick,
     get exitOpen() { return exitIsOpen; },
     get zoneState() { return zoneState; },

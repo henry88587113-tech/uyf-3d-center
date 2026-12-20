@@ -1,7 +1,8 @@
 // 의왕시청소년수련관 3D 체험관 — 한국어 음성 이동 · 동작 명령 (파서 + 원클릭 빠른 명령 칩)
 // 예: "바리스타 존으로 가" · "체육관으로 가" · "한국사 존으로 가" · "큐로봇 존으로 가"
 //     · "앞으로 걸어가" · "손 흔들어" · "앉아" · "일어나" · "문제 풀어" · "멈춰"
-import { STATIONS } from './center.js?v=20261220-desk3';
+import { STATIONS } from './center.js?v=20261220-vmove1';
+import { splitChain } from '../core/action-queue.js?v=20261220-vmove1';
 
 // 카페·존 목적지 좌표 (x, z) — center.js STATIONS 기준
 export const DEST = {
@@ -40,6 +41,7 @@ export const ACTIONS = [
   { id: 'stand', keys: ['일어나', '일어서', '일어나줘', 'stand'], anim: 'stand', ko: '일어나', chip: '🧍 일어나', emoji: '🧍' },
   { id: 'greet', keys: ['인사해', '인사', '절해', '경례', '고개 숙여', 'bow'], anim: 'bow', ko: '인사해', chip: '🙇 인사해', emoji: '🙇' },
   { id: 'cheer', keys: ['신나', '춤춰', '기뻐', '만세', 'celebrate', 'dance'], anim: 'celebrate', ko: '신나게 춤춰', chip: '🎉 신나게', emoji: '🎉' },
+  { id: 'shoot', keys: ['슛', '슈팅', '농구공', '골인', 'shoot'], anim: 'shoot', ko: '슛!', chip: '🏀 슛!', emoji: '🏀' },
 ];
 
 // 폴백 원클릭 빠른 명령 (음성 인식이 안 되는 브라우저·마이크 거부 시에도 한 번에 실행)
@@ -107,8 +109,7 @@ export function parseCommands(text) {
       gotoBest = { idx: hit.idx, kind: 'goto', id: g.id, dest: g.dest, label: g.label, chip: g.chip };
     }
   });
-  if (gotoBest) out.push(gotoBest);
-
+  if (gotoBest) { gotoBest.look = /봐|보기|보고|구경|둘러|정면/.test(text); out.push(gotoBest); }
   // 3) 문제 풀어 (목적지 명령이 없을 때만)
   if (!gotoBest) {
     const qHit = earliestIndex(norm, QUIZ_DEF.keys);
@@ -148,3 +149,20 @@ export function parseCommands(text) {
   });
   return dedup;
 }
+
+/**
+ * 연속 명령 문장 파서 — "바리스타 존 가서 인사해" → [goto barista, greet]
+ * · 문장을 연결 어미(…서 · …가서 · …하고 · 그리고 · 쉼표)로 나눠, 조각별로 parseCommands 를 돌려 순서대로 이어 붙입니다.
+ * @returns {Array<object>} chainIndex · chainLast 가 붙은 명령 배열
+ */
+export function parseChainCommands(text) {
+  const clauses = splitChain(text);
+  const out = [];
+  clauses.forEach((cl) => {
+    const cmds = parseCommands(cl);
+    cmds.forEach((c) => out.push({ ...c, clause: cl }));
+  });
+  out.forEach((c, i) => { c.chainIndex = i; c.chainLast = i === out.length - 1; });
+  return out;
+}
+
