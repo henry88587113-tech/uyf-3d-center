@@ -1,6 +1,6 @@
 // 의왕시청소년수련관 3D 체험관 — 최소 서비스 워커 (PWA 앱 설치 + 앱 껍데기 오프라인 캐시)
 // · GitHub Pages 하위 경로(/uyf-3d-center/)에서도 스코프가 정확히 맞도록 상대 경로만 사용
-const VERSION = 'uyf3d-v1-2026-12-20';
+const VERSION = 'uyf3d-v2-2026-12-20-err1';
 const CORE = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ const CORE = [
   './js/core/ui.js',
   './js/core/sfx.js',
   './js/core/pwa.js',
+  './js/core/error-reporter.js?v=20261220-err1',
   './js/core/store.js',
   './js/core/excel.js',
   './js/three/engine.js',
