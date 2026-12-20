@@ -1,10 +1,10 @@
 // 의왕시청소년수련관 3D 체험관 — 홈(랜딩) 화면
-import { t, esc } from '../core/i18n.js?v=20261220-tts1';
-import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261220-tts1';
-import { ZONES, STAMP_TOTAL, CENTER_INFO } from '../data/center.js?v=20261220-tts1';
-import { QUESTIONS } from '../data/questions.js?v=20261220-tts1';
-import * as store from '../core/store.js?v=20261220-tts1';
-import { toast } from '../core/ui.js?v=20261220-tts1';
+import { t, esc } from '../core/i18n.js?v=20261220-polish1';
+import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261220-polish1';
+import { ZONES, STAMP_TOTAL, CENTER_INFO } from '../data/center.js?v=20261220-polish1';
+import { QUESTIONS } from '../data/questions.js?v=20261220-polish1';
+import * as store from '../core/store.js?v=20261220-polish1';
+import { toast } from '../core/ui.js?v=20261220-polish1';
 
 export function mountHome(root, { rerender }) {
   const prog = store.getProgress();
@@ -62,7 +62,7 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <div class="hero-scene-tags">
-        <span>☕ 바리스타·진로</span><span>🏀 농구·풋살</span><span>📜 한국사·교양</span><span>🔬 실험과학·큐로봇</span><span>🚪 EXIT</span>
+        <span>${esc(t('home.tag1'))}</span><span>${esc(t('home.tag2'))}</span><span>${esc(t('home.tag3'))}</span><span>${esc(t('home.tag4'))}</span><span>${esc(t('home.tag5'))}</span>
       </div>
     </section>
 
@@ -86,7 +86,7 @@ export function mountHome(root, { rerender }) {
     <section class="section brand-section" id="brand-section">
       <div class="brand-card">
         <div class="brand-preview" id="brand-preview">
-          ${brand.logo ? `<img src="${brand.logo}" alt="승인본 로고" id="brand-logo-img">` : `<div class="brand-placeholder"><span>🏛️</span><b>${esc(t('home.brandPlaceholder'))}</b></div>`}
+          ${brand.logo ? `<img src="${brand.logo}" alt="${esc(t('home.brandAlt'))}" id="brand-logo-img">` : `<div class="brand-placeholder"><span>🏛️</span><b>${esc(t('home.brandPlaceholder'))}</b></div>`}
         </div>
         <div class="brand-info">
           <h3>${esc(t('home.brandTitle'))}</h3>
@@ -113,7 +113,7 @@ export function mountHome(root, { rerender }) {
           <h3>${esc(t('play.voiceTitle'))}</h3>
           <p>${esc(t('how.s1d'))}</p>
           <div class="chip-row" style="margin-top:8px">
-            ${['☕ 바리스타 존으로 가', '🏀 체육관으로 가', '📜 한국사 존으로 가', '🔬 큐로봇 존으로 가', '👋 손 흔들어', '🪑 앉아'].map((c) => `<span class="chip">${esc(c)}</span>`).join('')}
+            ${['home.ex1', 'home.ex2', 'home.ex3', 'home.ex4', 'home.ex5', 'home.ex6'].map((k) => `<span class="chip">${esc(t(k))}</span>`).join('')}
           </div>
         </div>
         <div class="feat">

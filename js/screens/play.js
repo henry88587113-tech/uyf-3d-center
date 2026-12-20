@@ -1,20 +1,20 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 플레이 화면
 // 자유 이동(WASD·방향키·바닥 클릭·방향 패드·한국어 음성 이동) + 4개 체험 존 문제 + 스탬프 10개 → EXIT 탈출
-import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-tts1';
-import { createCenter } from '../three/center3d.js?v=20261220-tts1';
-import { createAvatar } from '../three/avatar.js?v=20261220-tts1';
-import { t, getLang, esc } from '../core/i18n.js?v=20261220-tts1';
-import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261220-tts1';
-import { buildRoundPlan } from '../data/questions.js?v=20261220-tts1';
-import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-tts1';
-import * as sfx from '../core/sfx.js?v=20261220-tts1';
-import * as store from '../core/store.js?v=20261220-tts1';
-import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-tts1';
-import { createActionQueue } from '../core/action-queue.js?v=20261220-tts1';
-import { mountModeToggle } from '../core/control-mode.js?v=20261220-tts1';
-import { triggerInstall } from '../core/pwa.js?v=20261220-tts1';
-import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-tts1';
-import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261220-tts1';
+import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-polish1';
+import { createCenter } from '../three/center3d.js?v=20261220-polish1';
+import { createAvatar } from '../three/avatar.js?v=20261220-polish1';
+import { t, getLang, esc } from '../core/i18n.js?v=20261220-polish1';
+import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261220-polish1';
+import { buildRoundPlan } from '../data/questions.js?v=20261220-polish1';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-polish1';
+import * as sfx from '../core/sfx.js?v=20261220-polish1';
+import * as store from '../core/store.js?v=20261220-polish1';
+import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-polish1';
+import { createActionQueue } from '../core/action-queue.js?v=20261220-polish1';
+import { mountModeToggle } from '../core/control-mode.js?v=20261220-polish1';
+import { triggerInstall } from '../core/pwa.js?v=20261220-polish1';
+import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-polish1';
+import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261220-polish1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };

@@ -1,7 +1,7 @@
 // 의왕시청소년수련관 3D 체험관 — 밝고 활기찬 수련관 로비 + 4개 체험 존 + EXIT 3D 공간
 // (☕ 바리스타·진로 존 / 🏀 농구·풋살 체육관 존 / 📜 한국사·교양 존 / 🔬 실험과학·큐로봇 존 / 🚪 EXIT)
-import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261220-tts1';
-import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-tts1';
+import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261220-polish1';
+import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-polish1';
 
 // 걷기 가능 범위(로비 벽 안쪽) · 충돌 반경
 export const CENTER_BOUNDS = { minX: -13.5, maxX: 13.5, minZ: -9.5, maxZ: 9.3 };
@@ -292,12 +292,12 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     c.clearRect(0, 0, w, h);
     c.fillStyle = '#ffffff'; roundRect(c, 0, 0, w, h, 34); c.fill();
     c.strokeStyle = '#2563eb'; c.lineWidth = 10; c.setLineDash([22, 14]); roundRect(c, 8, 8, w - 16, h - 16, 30); c.stroke(); c.setLineDash([]);
-    c.fillStyle = '#2563eb'; c.font = `900 ${Math.round(h * 0.2)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('🏛️ 기관 로고 자리', w / 2, h * 0.4);
-    c.fillStyle = '#64748b'; c.font = `800 ${Math.round(h * 0.12)}px ${FONT}`;
-    c.fillText('[승인본 교체]', w / 2, h * 0.64);
-    c.font = `700 ${Math.round(h * 0.075)}px ${FONT}`;
-    c.fillText('의왕시청소년수련관', w / 2, h * 0.82);
+    c.fillStyle = '#2563eb'; c.font = `900 ${Math.round(h * 0.15)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('🏛️ 의왕시청소년수련관', w / 2, h * 0.36);
+    c.fillStyle = '#64748b'; c.font = `800 ${Math.round(h * 0.085)}px ${FONT}`;
+    c.fillText('UIWANG YOUTH CENTER', w / 2, h * 0.62);
+    c.font = `700 ${Math.round(h * 0.09)}px ${FONT}`;
+    c.fillText('3D 체험관', w / 2, h * 0.82);
     logoTexture.needsUpdate = true;
   }
   function drawLogoImage(img) {
@@ -316,7 +316,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
   textPlate(1.9, 0.34, (c, w, h) => {
     c.fillStyle = 'rgba(255,255,255,0.92)'; roundRect(c, 0, 0, w, h, 14); c.fill();
     c.fillStyle = '#1d4ed8'; c.font = `800 ${Math.round(h * 0.42)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('기관 로고 · 승인본 교체', w / 2, h / 2 + 1);
+    c.fillText('의왕시청소년수련관 3D 체험관', w / 2, h / 2 + 1);
   }, -6.35, 4.18, -10.87);
 
   // EXIT 문 (뒤쪽 가운데)

@@ -1,11 +1,11 @@
 // 의왕시청소년수련관 3D 체험관 — 📝 문제 풀이만 모드 (이동 없이 4개 체험 존 문제에 집중)
-import { t, esc } from '../core/i18n.js?v=20261220-tts1';
-import { toast, fmtTime } from '../core/ui.js?v=20261220-tts1';
-import { buildQuizOnlySet } from '../data/questions.js?v=20261220-tts1';
-import { ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-tts1';
-import * as sfx from '../core/sfx.js?v=20261220-tts1';
-import * as store from '../core/store.js?v=20261220-tts1';
-import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261220-tts1';
+import { t, esc } from '../core/i18n.js?v=20261220-polish1';
+import { toast, fmtTime } from '../core/ui.js?v=20261220-polish1';
+import { buildQuizOnlySet } from '../data/questions.js?v=20261220-polish1';
+import { ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-polish1';
+import * as sfx from '../core/sfx.js?v=20261220-polish1';
+import * as store from '../core/store.js?v=20261220-polish1';
+import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261220-polish1';
 
 export function mountQuizOnly(root, { query = {} } = {}) {
   let learner = String(query.name || store.getSavedName() || '').trim().slice(0, 20) || t('play.guest');
@@ -62,7 +62,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
       const nmEl = root.querySelector('#qo-name'); if (nmEl) nmEl.textContent = nm;
       startQuiz();
     });
-    wrap.querySelector('#qo-how').addEventListener('click', async () => { const { openHowTo } = await import('./common.js?v=20261220-tts1'); openHowTo(); });
+    wrap.querySelector('#qo-how').addEventListener('click', async () => { const { openHowTo } = await import('./common.js?v=20261220-polish1'); openHowTo(); });
   }
 
   function startQuiz() {
