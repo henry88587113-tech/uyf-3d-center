@@ -313,7 +313,7 @@ export const DICT = {
   'pwa.des2d': ['“설치”를 눌러요.', 'Click “Install”.', '「インストール」を押します。', '点“安装”。', 'Nhấn “Cài đặt”.', 'Klik “Instal”.', 'Haz clic en «Instalar».'],
   'pwa.des3t': ['바탕화면에서 열기', 'Open from desktop', 'デスクトップから開く', '从桌面打开', 'Mở từ màn hình', 'Buka dari desktop', 'Abrir desde el escritorio'],
   'pwa.des3d': ['바탕화면 아이콘으로 앱처럼 열려요!', 'It opens like an app from your desktop icon!', 'デスクトップのアイコンからアプリのように開けます！', '从桌面图标就能像应用一样打开！', 'Mở như ứng dụng từ biểu tượng ngoài màn hình!', 'Terbuka seperti aplikasi dari ikon desktop!', '¡Se abre como una app desde el icono del escritorio!'],
-  // ---------- WebGL 안전 화면 (20261220-vmove1) ----------
+  // ---------- WebGL 안전 화면 (20261220-uxfix1) ----------
   'webgl.title': ['3D 화면을 열 수 없어요', '3D view cannot be opened', '3D画面を開けません', '无法打开3D画面', 'Không thể mở màn hình 3D', 'Tidak dapat membuka tampilan 3D', 'No se puede abrir la vista 3D'],
   'webgl.desc': ['이 기기·브라우저에서 3D 화면을 열지 못했어요. [다시 시도]를 누르거나, 아래 버튼으로 3D 없이 문제만 바로 풀 수 있어요!', 'This device or browser could not open the 3D view. Press [Try again], or solve the questions right away without 3D using the button below!', 'この端末・ブラウザでは3D画面を開けませんでした。「もう一度試す」を押すか、下のボタンから3Dなしで問題だけすぐに解けます！', '这台设备或浏览器无法打开3D画面。请按[重试]，或点下方按钮不经过3D直接答题！', 'Thiết bị hoặc trình duyệt này không mở được màn hình 3D. Nhấn [Thử lại], hoặc giải câu hỏi ngay không cần 3D bằng nút bên dưới!', 'Perangkat atau peramban ini tidak dapat membuka tampilan 3D. Tekan [Coba lagi], atau langsung jawab soal tanpa 3D dengan tombol di bawah!', 'Este dispositivo o navegador no pudo abrir la vista 3D. Pulsa [Reintentar] o responde las preguntas ahora sin 3D con el botón de abajo.'],
   'webgl.retry': ['다시 시도', 'Try again', 'もう一度試す', '重试', 'Thử lại', 'Coba lagi', 'Reintentar'],
@@ -321,7 +321,7 @@ export const DICT = {
   'webgl.note': ['3D가 안 되는 기기에서도 문제 풀이·학습 기록은 그대로 저장돼요.', 'Even on devices without 3D, answers and learning records are saved as usual.', '3Dが使えない端末でも、問題演習と学習記録はそのまま保存されます。', '即使设备无法运行3D，答题与学习记录也会照常保存。', 'Ngay cả trên thiết bị không chạy được 3D, câu trả lời và lịch sử học tập vẫn được lưu như bình thường.', 'Bahkan di perangkat tanpa 3D, jawaban dan riwayat belajar tetap tersimpan seperti biasa.', 'Incluso en dispositivos sin 3D, las respuestas y el historial de aprendizaje se guardan igual.'],
   'webgl.home': ['홈으로 돌아가기', 'Back to home', 'ホームに戻る', '返回首页', 'Về trang chủ', 'Kembali ke beranda', 'Volver al inicio'],
 
-  // ---------- 공통 2모드 조작 + 정밀 연속 이동 (20261220-vmove1) ----------
+  // ---------- 공통 2모드 조작 + 정밀 연속 이동 (20261220-uxfix1) ----------
   'vmode.voice': ['말로 움직이기', 'Move by voice', '音声で動く', '语音移动', 'Di chuyển bằng giọng nói', 'Gerak dengan suara', 'Moverse por voz'],
   'vmode.key': ['자판으로 움직이기', 'Move by keyboard', 'キーボードで動く', '键盘移动', 'Di chuyển bằng bàn phím', 'Gerak dengan papan ketik', 'Moverse con teclado'],
   'vmode.inputPh': ['명령을 입력하거나 🎤로 말하세요. 예) 바리스타 존 가서 인사해', 'Type a command or speak 🎤. e.g. Go to barista zone and greet', '命令を入力するか🎤で話してください。例：バリスタゾーンへ行ってあいさつして', '输入命令或点🎤说话。例：去咖啡师区打个招呼', 'Nhập lệnh hoặc nói bằng 🎤. VD: Đến khu barista và chào', 'Ketik perintah atau bicara lewat 🎤. Mis. Ke zona barista lalu memberi salam', 'Escribe un comando o habla con 🎤. Ej.: Ve a la zona barista y saluda'],
@@ -337,8 +337,12 @@ export const DICT = {
   'vmove.goingBench': ['벤치로 가서 앉을게요', 'Walking to the bench to sit', 'ベンチへ行って座ります', '去长椅坐下', 'Đang đến ghế băng để ngồi', 'Menuju bangku untuk duduk', 'Yendo al banco para sentarse'],
   'vmove.shoot': ['🏀 슛!', '🏀 Shoot!', '🏀 シュート！', '🏀 投篮！', '🏀 Ném rổ!', '🏀 Tembak!', '🏀 ¡Encesta!'],
 
-  // ---------- 데스크③ 2차 재검수 (20261220-vmove1) ----------
+  // ---------- 데스크③ 2차 재검수 (20261220-uxfix1) ----------
   'admin.kpiScoreSub': ['전체 정답률 평균', 'Overall avg accuracy', '全体正答率の平均', '整体平均正确率', 'Tỉ lệ đúng trung bình', 'Rata-rata akurasi', 'Precisión media general'],
   'admin.colAttempts': ['문제/시도 수', 'Questions/attempts', '問題/試行数', '题目/尝试数', 'Số câu/lượt làm', 'Jumlah soal/percobaan', 'Preguntas/intentos'],
   'admin.progAttempts': ['문제/시도 수', 'Questions/attempts', '問題/試行数', '题目/尝试数', 'Số câu/lượt làm', 'Jumlah soal/percobaan', 'Preguntas/intentos'],
+  // ---------- 20261220-uxfix1: 모바일 심플 내비게이션 패널 토글 ----------
+  'ux.showPanel': ['▲ 펼치기', '▲ Expand', '▲ 開く', '▲ 展开', '▲ Mở rộng', '▲ Buka', '▲ Ampliar'],
+  'ux.hidePanel': ['▼ 접기', '▼ Collapse', '▼ 閉じる', '▼ 收起', '▼ Thu gọn', '▼ Tutup', '▼ Cerrar'],
+
 };

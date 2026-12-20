@@ -1,8 +1,8 @@
 // 의왕시청소년수련관 3D 체험관 — 한국어 음성 이동 · 동작 명령 (파서 + 원클릭 빠른 명령 칩)
 // 예: "바리스타 존으로 가" · "체육관으로 가" · "한국사 존으로 가" · "큐로봇 존으로 가"
 //     · "앞으로 걸어가" · "손 흔들어" · "앉아" · "일어나" · "문제 풀어" · "멈춰"
-import { STATIONS } from './center.js?v=20261220-vmove1';
-import { splitChain } from '../core/action-queue.js?v=20261220-vmove1';
+import { STATIONS } from './center.js?v=20261220-uxfix1';
+import { splitChain } from '../core/action-queue.js?v=20261220-uxfix1';
 
 // 카페·존 목적지 좌표 (x, z) — center.js STATIONS 기준
 export const DEST = {
@@ -16,10 +16,10 @@ export const DEST = {
 
 // 카메라 기준 상대 방향: vec = [오른쪽(+), 앞쪽(+)]
 export const DIR_DEFS = [
-  { id: 'forward', keys: ['앞으로', '앞쪽', '전진', '앞'], vec: [0, 1], label: '앞으로 걸어가', chip: '⬆️ 앞으로 걸어가' },
-  { id: 'back', keys: ['뒤로', '뒤쪽', '후진', '뒤'], vec: [0, -1], label: '뒤로 가', chip: '⬇️ 뒤로 가' },
-  { id: 'left', keys: ['왼쪽', '좌측'], vec: [-1, 0], label: '왼쪽으로 가', chip: '⬅️ 왼쪽으로 가' },
-  { id: 'right', keys: ['오른쪽', '우측'], vec: [1, 0], label: '오른쪽으로 가', chip: '➡️ 오른쪽으로 가' },
+  { id: 'forward', keys: ['앞으로', '앞쪽', '전진', '직진', '앞', 'go forward', 'go straight', 'forward', 'straight'], vec: [0, 1], label: '앞으로 걸어가', chip: '⬆️ 앞으로 걸어가' },
+  { id: 'back', keys: ['뒤로', '뒤쪽', '뒷쪽', '후진', '뒤', '돌아가', 'go back', 'go backward', 'backward', 'back'], vec: [0, -1], label: '뒤로 가', chip: '⬇️ 뒤로 가' },
+  { id: 'left', keys: ['왼쪽', '좌측', '좌회전', '왼편', '왼쪽봐', 'go left', 'turn left', 'walk left', 'left'], vec: [-1, 0], label: '왼쪽으로 가', chip: '⬅️ 왼쪽으로 가' },
+  { id: 'right', keys: ['오른쪽', '우측', '우회전', '오른편', '오른쪽봐', 'go right', 'turn right', 'walk right', 'right'], vec: [1, 0], label: '오른쪽으로 가', chip: '➡️ 오른쪽으로 가' },
 ];
 
 export const GOTO_DEFS = [
@@ -32,7 +32,7 @@ export const GOTO_DEFS = [
 ];
 
 export const QUIZ_DEF = { id: 'quiz', keys: ['문제', '퀴즈', '풀어', '풀자', 'quiz', 'solve'], label: '문제 풀어', chip: '📝 문제 풀어' };
-export const STOP_DEF = { id: 'stop', keys: ['멈춰', '정지', '그만', '스톱', 'stop'], label: '멈춰', chip: '⏹️ 멈춰' };
+export const STOP_DEF = { id: 'stop', keys: ['멈춰', '멈춰줘', '멈춰요', '정지', '그만', '스톱', 'stop', 'freeze', 'halt'], label: '멈춰', chip: '⏹️ 멈춰' };
 
 // 아바타 동작 명령 (3D 아바타가 실제로 따라 함)
 export const ACTIONS = [

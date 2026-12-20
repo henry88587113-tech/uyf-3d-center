@@ -1,5 +1,5 @@
 // 의왕시청소년수련관 3D 체험관 — localStorage 저장소 (진행 상황 · 학습 기록 · 샘플 데이터 · 승인본 로고)
-import { ZONES, ZONE_IDS, STAMP_TOTAL, TARGET_GRADES, zoneById } from '../data/center.js?v=20261220-vmove1';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, TARGET_GRADES, zoneById } from '../data/center.js?v=20261220-uxfix1';
 
 const K_PLAYS = 'uyf3d_plays_v1';
 const K_NAME = 'uyf3d_name_v1';

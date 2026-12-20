@@ -1,19 +1,19 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 플레이 화면
 // 자유 이동(WASD·방향키·바닥 클릭·방향 패드·한국어 음성 이동) + 4개 체험 존 문제 + 스탬프 10개 → EXIT 탈출
-import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-vmove1';
-import { createCenter } from '../three/center3d.js?v=20261220-vmove1';
-import { createAvatar } from '../three/avatar.js?v=20261220-vmove1';
-import { t, getLang, esc } from '../core/i18n.js?v=20261220-vmove1';
-import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261220-vmove1';
-import { buildRoundPlan } from '../data/questions.js?v=20261220-vmove1';
-import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-vmove1';
-import * as sfx from '../core/sfx.js?v=20261220-vmove1';
-import * as store from '../core/store.js?v=20261220-vmove1';
-import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-vmove1';
-import { createActionQueue } from '../core/action-queue.js?v=20261220-vmove1';
-import { mountModeToggle } from '../core/control-mode.js?v=20261220-vmove1';
-import { triggerInstall } from '../core/pwa.js?v=20261220-vmove1';
-import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-vmove1';
+import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-uxfix1';
+import { createCenter } from '../three/center3d.js?v=20261220-uxfix1';
+import { createAvatar } from '../three/avatar.js?v=20261220-uxfix1';
+import { t, getLang, esc } from '../core/i18n.js?v=20261220-uxfix1';
+import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261220-uxfix1';
+import { buildRoundPlan } from '../data/questions.js?v=20261220-uxfix1';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-uxfix1';
+import * as sfx from '../core/sfx.js?v=20261220-uxfix1';
+import * as store from '../core/store.js?v=20261220-uxfix1';
+import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-uxfix1';
+import { createActionQueue } from '../core/action-queue.js?v=20261220-uxfix1';
+import { mountModeToggle } from '../core/control-mode.js?v=20261220-uxfix1';
+import { triggerInstall } from '../core/pwa.js?v=20261220-uxfix1';
+import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-uxfix1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -125,6 +125,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       <div class="move-hint" id="pg-movehint">${esc(t('play.moveHint'))}</div>
       <div class="assistant-bubble hide" id="pg-bubble"></div>
       <button type="button" class="near-prompt" id="pg-near" hidden></button>
+      <div class="quick-chips" id="pg-quick" aria-label="빠른 이동"></div>
       <div class="move-dock" id="pg-movedock">
         <div class="move-pad" id="pg-pad" role="group" aria-label="${esc(t('play.movePad'))}">
           <button type="button" class="mp-btn mp-up" data-dir="up" aria-label="${esc(t('play.moveUp'))}">▲</button>
@@ -161,17 +162,68 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       </div>
       <div class="stage-toast" id="pg-stagetoast"></div>
     </div>
+    <button type="button" class="panel-slim" id="pg-panelslim" aria-expanded="false"><span class="ps-text" id="pg-panelslim-text"></span><span class="ps-act" id="pg-panelslim-act"></span></button>
     <div class="play-panel" id="pg-panel"></div>
   </div>`;
 
   const stage = root.querySelector('#pg-stage');
   const canvasWrap = root.querySelector('#pg-canvas');
   const panel = root.querySelector('#pg-panel');
+  // ---------- 모바일 심플 내비게이션: 하단 패널 기본 접힘(1줄 슬림 바 + ▲ 펼치기) ----------
+  const panelSlim = root.querySelector('#pg-panelslim');
+  const panelSlimText = root.querySelector('#pg-panelslim-text');
+  const panelSlimAct = root.querySelector('#pg-panelslim-act');
+  let panelExpanded = false;
+  function syncPanelSlim() {
+    const el = panel.querySelector('.pp-title') || panel.querySelector('.mission-phrase') || panel.querySelector('.pp-step');
+    const txt = el && el.textContent ? el.textContent.trim() : '';
+    panelSlimText.textContent = txt ? `📍 ${txt}` : '📍';
+  }
+  function applyPanelUi() {
+    const small = window.innerWidth <= 980;
+    panel.classList.toggle('desktop', window.innerWidth >= 981);
+    panel.classList.toggle('m-collapsed', small && !panelExpanded);
+    panelSlim.classList.toggle('is-open', small && panelExpanded);
+    panelSlim.setAttribute('aria-expanded', panelExpanded ? 'true' : 'false');
+    panelSlimAct.textContent = panelExpanded ? t('ux.hidePanel') : t('ux.showPanel');
+    syncPanelSlim();
+  }
+  panelSlim.addEventListener('click', () => { panelExpanded = !panelExpanded; applyPanelUi(); if (panelExpanded) panel.scrollTop = 0; try { panelSlim.blur(); } catch (_) {} });
+  const panelObserver = new MutationObserver(() => syncPanelSlim());
+  panelObserver.observe(panel, { childList: true, subtree: true, characterData: true });
+  function onPanelResize() { applyPanelUi(); }
+  window.addEventListener('resize', onPanelResize);
+  applyPanelUi();
   const bubble = root.querySelector('#pg-bubble');
   const stampsEl = root.querySelector('#pg-stamps');
   const exitHint = root.querySelector('#pg-exit-hint');
   const stageToastEl = root.querySelector('#pg-stagetoast');
   const nearEl = root.querySelector('#pg-near');
+  const quickEl = root.querySelector('#pg-quick');
+  // 우하단 빠른 이동 칩 — 체험 존으로 바로 걷기 (도착 가까워지면 [👆 클릭하세요] 뜼음)
+  function renderQuick() {
+    if (!quickEl) return;
+    const allDone = state.stamps >= STAMP_TOTAL;
+    quickEl.innerHTML = ZONES.map((z) => {
+      const done = state.zonesDone.has(z.id); const have = state.zoneStamps[z.id] || 0;
+      return `<button type="button" class="quick-chip ${done ? 'done' : ''}" data-qzone="${z.id}"><span class="qc-ic">${z.emoji}</span>${esc(z.short)}${done ? ' ✅' : ` ${have}/${z.stamps}`}</button>`;
+    }).join('') + `<button type="button" class="quick-chip ${allDone ? 'open' : ''}" data-qexit="1"><span class="qc-ic">🚪</span>EXIT</button>`;
+    quickEl.querySelectorAll('.quick-chip').forEach((b) => b.addEventListener('click', () => {
+      sfx.sfxTap();
+      try { b.blur(); } catch (_) {}
+      if (b.dataset.qexit) {
+        if (allDone) visitExit(); else toast(t('play.exitLockedBadge'));
+        return;
+      }
+      const id = b.dataset.qzone; const z = zoneById(id); const s = STATIONS[id]; if (!z || !s) return;
+      if (state.zonesDone.has(id)) { toast(t('play.alreadyDone')); return; }
+      if (queue.busy) cancelCommands();
+      standIfSeated();
+      setBubble(`👣 ${t('play.cmdGoing')} ${z.ko}`);
+      const via = routeVia(avatar.root.position, s);
+      walkTarget(s.x, s.z, null, via);
+    }));
+  }
   const voicePanel = root.querySelector('#pg-voicepanel');
   const voiceToggle = root.querySelector('#pg-voice-toggle');
   const voiceHeardEl = root.querySelector('#pg-voice-heard');
@@ -653,6 +705,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     if (!txt) { try { vcmdInput.focus(); } catch (_) {} return; }
     if (voiceHeardEl) voiceHeardEl.textContent = t('play.voiceHeard', { text: txt });
     sfx.sfxTap();
+    try { vcmdInput && vcmdInput.blur(); } catch (_) {} // 입력 후 바로 자판 이동이 되도록 포커스 해제
     handleCommandText(txt);
   }
   renderVcmdChips();
@@ -699,6 +752,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     if (state.stamps >= STAMP_TOTAL) { exitHint.textContent = t('play.exitOpenBadge'); exitHint.classList.add('open'); }
     else { exitHint.textContent = t('play.exitLockedBadge'); exitHint.classList.remove('open'); }
     exitHint.style.setProperty('--stamp-pct', `${Math.round((state.stamps / STAMP_TOTAL) * 100)}%`);
+    renderQuick();
   }
 
   function recommendedZone() {
@@ -1103,6 +1157,8 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     window.removeEventListener('keydown', onKeyDown, true);
     window.removeEventListener('keyup', onKeyUp, true);
     window.removeEventListener('blur', onWindowBlur);
+    try { panelObserver.disconnect(); } catch (_) {}
+    window.removeEventListener('resize', onPanelResize);
     orbit.dispose();
     engine.dispose();
   }
