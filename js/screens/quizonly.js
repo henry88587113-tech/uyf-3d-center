@@ -1,10 +1,10 @@
 // 의왕시청소년수련관 3D 체험관 — 📝 문제 풀이만 모드 (이동 없이 4개 체험 존 문제에 집중)
-import { t, esc } from '../core/i18n.js';
-import { toast, fmtTime } from '../core/ui.js';
-import { buildQuizOnlySet } from '../data/questions.js';
-import { ZONES, ZONE_IDS, zoneById } from '../data/center.js';
-import * as sfx from '../core/sfx.js';
-import * as store from '../core/store.js';
+import { t, esc } from '../core/i18n.js?v=20261220-desk3';
+import { toast, fmtTime } from '../core/ui.js?v=20261220-desk3';
+import { buildQuizOnlySet } from '../data/questions.js?v=20261220-desk3';
+import { ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-desk3';
+import * as sfx from '../core/sfx.js?v=20261220-desk3';
+import * as store from '../core/store.js?v=20261220-desk3';
 
 export function mountQuizOnly(root, { query = {} } = {}) {
   let learner = String(query.name || store.getSavedName() || '').trim().slice(0, 20) || t('play.guest');
@@ -19,7 +19,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
   <div class="qo-page notranslate" translate="no">
     <div class="qo-top">
       <a class="pt-btn" href="#/" id="qo-home">← ${esc(t('nav.home'))}</a>
-      <span class="pt-title">📝 ${esc(t('mode.quizTitle'))}</span>
+      <span class="pt-title">${esc(t('mode.quizTitle'))}</span>
       <span class="pt-pill hide-sm">👤 <b id="qo-name">${esc(learner)}</b></span>
       <span class="pt-pill">⭐ <b id="qo-score">0</b></span>
       <span class="pt-pill">⏱ <b id="qo-time">00:00</b></span>
@@ -61,7 +61,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
       const nmEl = root.querySelector('#qo-name'); if (nmEl) nmEl.textContent = nm;
       startQuiz();
     });
-    wrap.querySelector('#qo-how').addEventListener('click', async () => { const { openHowTo } = await import('./common.js'); openHowTo(); });
+    wrap.querySelector('#qo-how').addEventListener('click', async () => { const { openHowTo } = await import('./common.js?v=20261220-desk3'); openHowTo(); });
   }
 
   function startQuiz() {

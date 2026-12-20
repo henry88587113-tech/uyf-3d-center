@@ -1,16 +1,17 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 플레이 화면
 // 자유 이동(WASD·방향키·바닥 클릭·방향 패드·한국어 음성 이동) + 4개 체험 존 문제 + 스탬프 10개 → EXIT 탈출
-import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js';
-import { createCenter } from '../three/center3d.js';
-import { createAvatar } from '../three/avatar.js';
-import { t, getLang, esc } from '../core/i18n.js';
-import { openModal, closeModal, isModalOpen, toast, fmtTime } from '../core/ui.js';
-import { buildRoundPlan } from '../data/questions.js';
-import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js';
-import * as sfx from '../core/sfx.js';
-import * as store from '../core/store.js';
-import { parseCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js';
-import { triggerInstall } from '../core/pwa.js';
+import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-desk3';
+import { createCenter } from '../three/center3d.js?v=20261220-desk3';
+import { createAvatar } from '../three/avatar.js?v=20261220-desk3';
+import { t, getLang, esc } from '../core/i18n.js?v=20261220-desk3';
+import { openModal, closeModal, isModalOpen, toast, fmtTime } from '../core/ui.js?v=20261220-desk3';
+import { buildRoundPlan } from '../data/questions.js?v=20261220-desk3';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-desk3';
+import * as sfx from '../core/sfx.js?v=20261220-desk3';
+import * as store from '../core/store.js?v=20261220-desk3';
+import { parseCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-desk3';
+import { triggerInstall } from '../core/pwa.js?v=20261220-desk3';
+import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-desk3';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -161,7 +162,17 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   if (window.innerWidth >= 981) panel.classList.add('desktop');
 
   // ---------- 3D ----------
-  const engine = createEngine(canvasWrap);
+  let engine;
+  try {
+    engine = createEngine(canvasWrap);
+  } catch (err) {
+    // WebGL을 열 수 없는 기기·브라우저: 친절한 안내 + [다시 시도] + [📝 2D 문제 풀이만 바로 열기]
+    console.warn('[play 3D]', err && err.message);
+    reportWebGLError(err);
+    try { closeModal(); } catch (_) {}
+    showWebGLFallback(root, { quizHref: '#/play?mode=quiz' });
+    return { cleanup: () => {}, debug: window.__uyfPlay = null };
+  }
   const tex = makeTextureLoader();
   const center = createCenter(engine.scene, { tex, engine });
   const avatar = createAvatar({});

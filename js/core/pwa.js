@@ -1,6 +1,6 @@
 // 의왕시청소년수련관 3D 체험관 — PWA 앱 설치 (📲 앱 설치 버튼 · beforeinstallprompt · iOS/Android/PC 3단계 안내 모달)
-import { openModal, closeModal } from './ui.js';
-import { t } from './i18n.js';
+import { openModal, closeModal } from './ui.js?v=20261220-desk3';
+import { t } from './i18n.js?v=20261220-desk3';
 
 let deferredPrompt = null;
 let installed = false;

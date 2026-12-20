@@ -1,10 +1,10 @@
 // 의왕시청소년수련관 3D 체험관 — 홈(랜딩) 화면
-import { t, esc } from '../core/i18n.js';
-import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js';
-import { ZONES, STAMP_TOTAL, CENTER_INFO } from '../data/center.js';
-import { QUESTIONS } from '../data/questions.js';
-import * as store from '../core/store.js';
-import { toast } from '../core/ui.js';
+import { t, esc } from '../core/i18n.js?v=20261220-desk3';
+import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261220-desk3';
+import { ZONES, STAMP_TOTAL, CENTER_INFO } from '../data/center.js?v=20261220-desk3';
+import { QUESTIONS } from '../data/questions.js?v=20261220-desk3';
+import * as store from '../core/store.js?v=20261220-desk3';
+import { toast } from '../core/ui.js?v=20261220-desk3';
 
 export function mountHome(root, { rerender }) {
   const prog = store.getProgress();

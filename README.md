@@ -55,3 +55,9 @@ node tests/verify-i18n.mjs        # 7개국어 285키 정합성
 
 ---
 © 2026 UIWANG YOUTH CENTER 3D EXPERIENCE · [PLAY ON 3D](https://henry88587113-tech.github.io/playon-3d/#/)
+
+## 2026-12-20 데스크③ 수리
+- 헤더 언어 선택: 7개국어 칩 → `🌐 한국어 ▾` 드롭다운(터치 42~44px), `📲 앱 설치` 버튼을 같은 줄에 가지런히 정렬
+- 모달 닫기(✕) 고대비(진한 남색·흰 ✕), `ADMIN CONSOLE`→`관리자 화면`, `1 ①` 이중 번호 제거
+- WebGL 실패 안전 화면(`[다시 시도]` + `[📝 2D 문제 풀이만 바로 열기]`) — 3D 없이 `#/play?mode=quiz`
+- 모든 CSS/JS `?v=20261220-desk3`, 서비스워커 `2026-12-20-desk3` (network-first)

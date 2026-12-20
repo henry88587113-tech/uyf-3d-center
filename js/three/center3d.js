@@ -1,7 +1,7 @@
 // 의왕시청소년수련관 3D 체험관 — 밝고 활기찬 수련관 로비 + 4개 체험 존 + EXIT 3D 공간
 // (☕ 바리스타·진로 존 / 🏀 농구·풋살 체육관 존 / 📜 한국사·교양 존 / 🔬 실험과학·큐로봇 존 / 🚪 EXIT)
-import { THREE, canvasTex, labelSprite, roundRect } from './engine.js';
-import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js';
+import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261220-desk3';
+import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261220-desk3';
 
 // 걷기 가능 범위(로비 벽 안쪽) · 충돌 반경
 export const CENTER_BOUNDS = { minX: -13.5, maxX: 13.5, minZ: -9.5, maxZ: 9.3 };
@@ -177,7 +177,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     g.addColorStop(0, '#eaf4ff'); g.addColorStop(0.55, '#cfe6ff'); g.addColorStop(0.72, '#ffd166'); g.addColorStop(0.86, '#2f7dd1'); g.addColorStop(1, '#1b4f9c');
     c.fillStyle = g; c.beginPath(); c.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#1d4ed8'; c.font = `900 ${Math.round(w * 0.062)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('UWANG YOUTH CENTER', w / 2, h * 0.44);
+    c.fillText('UIWANG YOUTH CENTER', w / 2, h * 0.44);
     c.fillStyle = '#0f766e'; c.font = `900 ${Math.round(w * 0.09)}px ${FONT}`;
     c.fillText('3D 체험관', w / 2, h * 0.555);
     c.fillStyle = '#b45309'; c.font = `800 ${Math.round(w * 0.042)}px ${FONT}`;
@@ -270,7 +270,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     c.fillStyle = '#ffffff'; c.font = `900 ${Math.round(h * 0.4)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText('의왕시청소년수련관 3D 체험관', w / 2, h * 0.42);
     c.fillStyle = '#dbeafe'; c.font = `800 ${Math.round(h * 0.17)}px ${FONT}`;
-    c.fillText('UWANG YOUTH CENTER · 3D EXPERIENCE', w / 2, h * 0.78);
+    c.fillText('UIWANG YOUTH CENTER · 3D EXPERIENCE', w / 2, h * 0.78);
   }, 0, 5.05, -10.88);
   // 하단 안내 문구 띠
   textPlate(4.2, 0.34, (c, w, h) => {
@@ -539,7 +539,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     textPlate(3.0, 0.78, (c, w, h) => {
       c.fillStyle = '#0f172a'; roundRect(c, 0, 0, w, h, 14); c.fill();
       c.fillStyle = '#f97316'; c.font = `900 ${Math.round(h * 0.28)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText('🏀 UWANG GYM', w / 2, h * 0.24);
+      c.fillText('🏀 UIWANG GYM', w / 2, h * 0.24);
       c.fillStyle = '#fde047'; c.font = `900 ${Math.round(h * 0.42)}px ${FONT}`;
       c.fillText('HOME 10 : 10 AWAY', w / 2, h * 0.67);
     }, 10.3, 4.0, -2.95);

@@ -1,13 +1,13 @@
 // 의왕시청소년수련관 3D 체험관 — 전용 관리자
 // (불빛 순서 가이드 · 샘플 데이터 24명·60+세션 · 프로그램별 분석 · 주간 그래프 · 엑셀 5시트)
-import { t, esc } from '../core/i18n.js';
-import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js';
-import * as store from '../core/store.js';
-import { openModal, toast, fmtDate, fmtDur, fmtTime } from '../core/ui.js';
-import { exportExcel } from '../core/excel.js';
-import { QUESTIONS, auditBank, bankCount, questionsByZone } from '../data/questions.js';
-import { ZONES, ZONE_IDS, zoneById, STAMP_TOTAL } from '../data/center.js';
-import { RESEARCH } from '../data/sources.js';
+import { t, esc } from '../core/i18n.js?v=20261220-desk3';
+import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261220-desk3';
+import * as store from '../core/store.js?v=20261220-desk3';
+import { openModal, toast, fmtDate, fmtDur, fmtTime } from '../core/ui.js?v=20261220-desk3';
+import { exportExcel } from '../core/excel.js?v=20261220-desk3';
+import { QUESTIONS, auditBank, bankCount, questionsByZone } from '../data/questions.js?v=20261220-desk3';
+import { ZONES, ZONE_IDS, zoneById, STAMP_TOTAL } from '../data/center.js?v=20261220-desk3';
+import { RESEARCH } from '../data/sources.js?v=20261220-desk3';
 
 const TABS = ['dash', 'students', 'programs', 'log', 'hub'];
 const TAB_KEY = { dash: 'admin.tabDash', students: 'admin.tabStudents', programs: 'admin.tabPrograms', log: 'admin.tabLog', hub: 'admin.tabHub' };
@@ -24,7 +24,7 @@ export function mountAdmin(root, { rerender, query = {} } = {}) {
   <div class="wrap admin-wrap">
     <div class="pagehead admin-hero">
       <div class="ah-text">
-        <span class="ah-kicker">UIWANG YOUTH CENTER · ADMIN CONSOLE</span>
+        <span class="ah-kicker">의왕시청소년수련관 3D 체험관 · 관리자 화면</span>
         <h1>🛠️ ${esc(t('admin.title'))}</h1>
         <p>${esc(t('admin.sub'))}</p>
       </div>
