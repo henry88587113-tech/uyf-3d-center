@@ -1,10 +1,10 @@
 // 의왕시청소년수련관 3D 체험관 — 홈(랜딩) 화면
-import { t, esc } from '../core/i18n.js?v=20261221-ctrl4';
-import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261221-ctrl4';
-import { ZONES, STAMP_TOTAL, CENTER_INFO } from '../data/center.js?v=20261221-ctrl4';
-import { QUESTIONS } from '../data/questions.js?v=20261221-ctrl4';
-import * as store from '../core/store.js?v=20261221-ctrl4';
-import { toast } from '../core/ui.js?v=20261221-ctrl4';
+import { t, esc } from '../core/i18n.js?v=20261221-muse1';
+import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261221-muse1';
+import { ZONES, STAMP_TOTAL, CENTER_INFO } from '../data/center.js?v=20261221-muse1';
+import { QUESTIONS } from '../data/questions.js?v=20261221-muse1';
+import * as store from '../core/store.js?v=20261221-muse1';
+import { toast } from '../core/ui.js?v=20261221-muse1';
 
 export function mountHome(root, { rerender }) {
   const prog = store.getProgress();
@@ -52,7 +52,6 @@ export function mountHome(root, { rerender }) {
         <div class="hero-cta">
           <a class="btn btn-blue btn-big" href="#/play" id="cta-start">${esc(t('home.ctaStart'))}</a>
           <a class="btn btn-amber btn-big" href="#/play?mode=quiz" id="cta-quiz">${esc(t('home.ctaQuiz'))}</a>
-          <a class="btn btn-white btn-big" href="#/admin" id="cta-admin">${esc(t('home.ctaAdmin'))}</a>
         </div>
         <div class="hero-stats">
           <span>🎪 ${esc(t('home.stat1'))}</span>
@@ -102,12 +101,6 @@ export function mountHome(root, { rerender }) {
 
     <section class="section">
       <div class="feat-grid">
-        <div class="feat admin-feat">
-          <div class="fi">🛠️</div>
-          <h3>${esc(t('home.adminFeatTitle'))}</h3>
-          <p>${esc(t('home.adminFeatDesc'))}</p>
-          <div class="row" style="margin-top:10px"><a class="btn btn-navy btn-sm" href="#/admin">${esc(t('nav.admin'))} →</a></div>
-        </div>
         <div class="feat">
           <div class="fi">🎤</div>
           <h3>${esc(t('play.voiceTitle'))}</h3>
@@ -120,14 +113,14 @@ export function mountHome(root, { rerender }) {
           <div class="fi">🎮</div>
           <h3>${esc(t('admin.hubTitle').replace('🎮 ', ''))}</h3>
           <p>${esc(t('admin.hubDesc'))}</p>
-          <div class="row" style="margin-top:10px"><a class="btn btn-white btn-sm" href="${HUB_URL}" target="_blank" rel="noopener">${esc(t('admin.hubBtn'))}</a></div>
+          <div class="row" style="margin-top:10px"><a class="btn btn-white btn-sm" href="${HUB_URL}" target="_blank" rel="noopener noreferrer" title="${esc(t('nav.newTab'))}">${esc(t('admin.hubBtn'))} ↗</a></div>
         </div>
       </div>
     </section>
 
     <section class="section">
       <div class="center-card">
-        <img src="./assets/hero-center.jpg" alt="청소년수련관 외관 예시 사진" decoding="async">
+        <img src="./assets/hero-center.jpg" alt="${esc(t('home.centerAlt'))}" decoding="async">
         <div>
           <h3>${esc(t('home.centerTitle'))}</h3>
           <p>${esc(t('home.centerDesc'))}</p>

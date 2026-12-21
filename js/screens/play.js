@@ -1,20 +1,20 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 플레이 화면
 // 자유 이동(WASD·방향키·바닥 클릭·방향 패드·한국어 음성 이동) + 4개 체험 존 문제 + 스탬프 10개 → EXIT 탈출
-import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261221-ctrl4';
-import { createCenter } from '../three/center3d.js?v=20261221-ctrl4';
-import { createAvatar } from '../three/avatar.js?v=20261221-ctrl4';
-import { t, getLang, esc } from '../core/i18n.js?v=20261221-ctrl4';
-import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261221-ctrl4';
-import { buildRoundPlan } from '../data/questions.js?v=20261221-ctrl4';
-import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261221-ctrl4';
-import * as sfx from '../core/sfx.js?v=20261221-ctrl4';
-import * as store from '../core/store.js?v=20261221-ctrl4';
-import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-ctrl4';
-import { createActionQueue } from '../core/action-queue.js?v=20261221-ctrl4';
-import { mountModeToggle } from '../core/control-mode.js?v=20261221-ctrl4';
-import { triggerInstall } from '../core/pwa.js?v=20261221-ctrl4';
-import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261221-ctrl4';
-import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261221-ctrl4';
+import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261221-muse1';
+import { createCenter } from '../three/center3d.js?v=20261221-muse1';
+import { createAvatar } from '../three/avatar.js?v=20261221-muse1';
+import { t, getLang, esc } from '../core/i18n.js?v=20261221-muse1';
+import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261221-muse1';
+import { buildRoundPlan } from '../data/questions.js?v=20261221-muse1';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261221-muse1';
+import * as sfx from '../core/sfx.js?v=20261221-muse1';
+import * as store from '../core/store.js?v=20261221-muse1';
+import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-muse1';
+import { createActionQueue } from '../core/action-queue.js?v=20261221-muse1';
+import { mountModeToggle } from '../core/control-mode.js?v=20261221-muse1';
+import { triggerInstall } from '../core/pwa.js?v=20261221-muse1';
+import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261221-muse1';
+import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261221-muse1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -34,10 +34,18 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   // ---------- 상태 ----------
   const state = {
     learner: savedName || t('play.guest'),
-    score: 0, answers: [], startedAt: Date.now(), finished: false, saved: false,
+    score: 0, answers: [], startedAt: Date.now(), finished: false, saved: false, resumed: false,
     zoneStamps: { barista: 0, gym: 0, history: 0, science: 0 },
     zonesDone: new Set(), stamps: 0, seed: (Date.now() % 1000000007) | 0,
   };
+  let started = false;
+  let modalClickHandler = null;
+  // '이름 없이 체험'은 화면 언어가 바뀌어도 같은 사람으로 이어지도록 공용 게스트 키로 기록합니다.
+  const GUEST_NAMES = new Set(['__guest__', '체험자', 'Explorer', '体験者', '体验者', 'Người trải nghiệm', 'Pengunjung', 'Visitante']);
+  function isGuestName(n) { const v = String(n || '').trim(); return !v || GUEST_NAMES.has(v); }
+  function learnerKey(n) { return isGuestName(n) ? '__guest__' : String(n || '').trim(); }
+  // 예전 버전이 '체험자/Explorer' 같은 게스트 이름을 저장해 둔 경우는 이름 없는 체험으로 취급 (이름 모달을 다시 보여 줌)
+  if (savedName && isGuestName(savedName)) savedName = '';
   let plans = null;
   let activeZone = null;
   let currentQ = null;
@@ -45,7 +53,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
 
   function saveProgress() {
     store.saveProgress({
-      learner: state.learner, seed: state.seed, stamps: state.stamps,
+      learner: state.learner, learnerId: learnerKey(state.learner), seed: state.seed, stamps: state.stamps,
       zoneStamps: { ...state.zoneStamps }, zonesDone: [...state.zonesDone],
       answers: state.answers, score: state.score, startedAt: new Date(state.startedAt).toISOString(),
       updatedAt: new Date().toISOString(), finished: state.finished,
@@ -53,7 +61,9 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   }
   function restoreOrInit() {
     const prog = store.getProgress();
-    if (prog && prog.learner === state.learner && prog.zoneStamps) {
+    // 같은 이름이거나, 둘 다 '이름 없는 체험자'(언어가 바뀌어도 같은 게스트)면 진행도를 이어서 복원합니다.
+    const sameLearner = !!prog && (learnerKey(prog.learnerId || prog.learner) === learnerKey(state.learner) || (isGuestName(prog.learner) && isGuestName(state.learner)));
+    if (sameLearner && prog.zoneStamps) {
       state.seed = Number(prog.seed) || state.seed;
       state.stamps = Number(prog.stamps) || 0;
       ZONE_IDS.forEach((id) => { state.zoneStamps[id] = Math.min(zoneById(id).stamps, Number(prog.zoneStamps[id]) || 0); });
@@ -62,39 +72,62 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       state.score = Number(prog.score) || 0;
       state.startedAt = prog.startedAt ? new Date(prog.startedAt).getTime() : Date.now();
       state.finished = false; state.saved = false;
+      state.resumed = state.stamps > 0 || state.zonesDone.size > 0 || state.answers.length > 0;
     } else {
       state.stamps = 0; state.score = 0; state.answers = []; state.startedAt = Date.now();
       state.zonesDone = new Set();
       ZONE_IDS.forEach((id) => { state.zoneStamps[id] = 0; });
-      state.finished = false; state.saved = false;
+      state.finished = false; state.saved = false; state.resumed = false;
     }
     plans = buildRoundPlan(ZONES, { seed: state.seed });
   }
 
+  // 이름을 정한 뒤(또는 '이름 없이 바로 체험'·닫기를 누른 뒤)에만 게임·타이머를 시작합니다.
+  function beginGame(name) {
+    if (started || cleanedUp) return;
+    started = true;
+    const v = String(name || '').trim().slice(0, 20);
+    state.learner = v || t('play.guest');
+    if (modalClickHandler) { try { document.getElementById('modal-root')?.removeEventListener('click', modalClickHandler, true); } catch (_) {} modalClickHandler = null; }
+    closeModal();
+    const pill = root.querySelector('.play-top .pt-pill b'); if (pill) pill.textContent = state.learner;
+    startGame();
+  }
+
   // ---------- 이름 입력 모달 ----------
   function showNameModal() {
+    const modalRoot = document.getElementById('modal-root');
+    const finishAsGuest = () => { if (!started) beginGame(t('play.guest')); };
     openModal(`
       <div class="name-modal">
         <button class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button>
         <h3>🏛️ ${esc(t('play.nameTitle'))}</h3>
         <p>${esc(t('play.nameSub'))}</p>
+        <p class="name-note">🔒 ${esc(t('play.nameNote'))}</p>
         <div class="field"><input id="nm-input" maxlength="20" placeholder="${esc(t('play.namePh'))}" autocomplete="off"></div>
         <div class="mode-pills">
           <button type="button" class="mode-pill on" data-mode="3d">${esc(t('mode.3d'))}</button>
           <button type="button" class="mode-pill" data-mode="quiz">${esc(t('mode.quiz'))}</button>
         </div>
         <button type="button" class="btn btn-blue btn-big" id="nm-go" style="width:100%;margin-top:12px">${esc(t('play.nameGo'))}</button>
+        <button type="button" class="btn btn-white btn-big" id="nm-skip" style="width:100%;margin-top:8px">${esc(t('play.nameSkip'))}</button>
       </div>`, {
       onMount: () => {
         const inp = document.querySelector('#nm-input');
         const go = () => {
           const v = inp.value.trim();
           if (!v) { toast(t('play.nameErr')); inp.focus(); return; }
-          store.saveName(v); state.learner = v;
-          closeModal();
-          restoreOrInit(); saveProgress(); startGame(); renderPanel(); updateHud();
+          store.saveName(v);
+          beginGame(v);
         };
         document.querySelector('#nm-go')?.addEventListener('click', go);
+        document.querySelector('#nm-skip')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} finishAsGuest(); });
+        // X(닫기) 또는 바깥을 눌러 닫아도 이름 없이 체험으로 바로 시작됩니다 (타이머는 이 순간부터).
+        document.querySelector('.name-modal .x')?.addEventListener('click', () => finishAsGuest());
+        if (modalRoot) {
+          modalClickHandler = (e) => { if (e.target === modalRoot && document.querySelector('#modal-root .name-modal')) finishAsGuest(); };
+          modalRoot.addEventListener('click', modalClickHandler, true);
+        }
         inp?.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
         document.querySelectorAll('.name-modal .mode-pill').forEach((b) => b.addEventListener('click', () => {
           if (b.dataset.mode === 'quiz') { closeModal(); location.hash = '#/play?mode=quiz'; return; }
@@ -1112,7 +1145,6 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         </div>
         <div class="row" style="justify-content:center;margin-top:14px">
           <button type="button" class="btn btn-amber" id="pg-again">${esc(t('play.again'))}</button>
-          <a class="btn btn-white" href="#/admin" id="pg-goadmin">${esc(t('play.goAdmin'))}</a>
           <button type="button" class="btn btn-ghost" id="pg-gohome">${esc(t('play.goHome'))}</button>
         </div>
       </div>`, {
@@ -1133,10 +1165,16 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   root.querySelector('#pg-sound')?.addEventListener('click', (e) => { sfx.setMuted(!sfx.isMuted()); e.currentTarget.textContent = sfx.isMuted() ? '🔇' : '🔊'; });
   root.querySelector('#pg-install')?.addEventListener('click', () => triggerInstall());
 
-  const timerId = setInterval(() => {
-    if (cleanedUp) return;
-    const el = root.querySelector('#pg-time'); if (el) el.textContent = fmtTime(Date.now() - state.startedAt);
-  }, 500);
+  // 타이머는 이름을 정한 뒤 startGame()에서 시작합니다 (이름 모달이 떠 있는 동안에는 00:00 그대로).
+  let timerId = 0;
+  function startTimer() {
+    if (timerId) return;
+    const el = root.querySelector('#pg-time'); if (el) el.textContent = '00:00';
+    timerId = setInterval(() => {
+      if (cleanedUp) return;
+      const e = root.querySelector('#pg-time'); if (e) e.textContent = fmtTime(Date.now() - state.startedAt);
+    }, 500);
+  }
 
   // ---------- 카메라 추적 ----------
   const _tv = new THREE.Vector3();
@@ -1172,6 +1210,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   function startGame() {
     restoreOrInit();
     saveProgress();
+    startTimer();
     syncCenter(); updateHud(); renderPanel();
     avatar.root.position.set(0, 0, 4.5);
     avatar.root.rotation.y = Math.PI;
@@ -1179,7 +1218,8 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     orbit.state.target.set(0, 1.05, 4.5 - CAM_AHEAD);
     orbit.apply();
     const rec = ZONES.find((z) => !state.zonesDone.has(z.id));
-    if (state.stamps >= STAMP_TOTAL) setBubble(t('play.descExit'));
+    if (state.resumed) { toast(t('play.resumeToast', { n: state.stamps }), 2600); setBubble(t('play.resumeToast', { n: state.stamps })); }
+    else if (state.stamps >= STAMP_TOTAL) setBubble(t('play.descExit'));
     else if (rec) setBubble(t('play.descZone', { name: zName(rec), have: state.zoneStamps[rec.id], goal: rec.stamps }));
     if (pendingZone) {
       const zid = pendingZone; pendingZone = null;
@@ -1189,11 +1229,14 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
 
   window.__uyfPlay = {
     state, center, avatar, engine, orbit, queue, vmode, benches: center.benches,
+    get started() { return started; },
     get plans() { return plans; },
     get currentQ() { return currentQ; },
     get activeZone() { return activeZone; },
     get near() { return nearEl && !nearEl.hidden ? { kind: nearEl.dataset.kind, id: nearEl.dataset.id, text: nearEl.textContent } : null; },
     actions: {
+      enterName(v) { const nm = String(v || '').trim(); if (nm) store.saveName(nm); beginGame(nm); },
+      skipName() { beginGame(t('play.guest')); },
       openZone, visitZone, visitExit, escapeRun, visitExitNow: () => visitExit(), leave,
       walkTarget, startDirWalk, stopMoving,
       runCommand(text) { const cmds = parseCommands(text); runCommands(cmds); return cmds; },
@@ -1207,13 +1250,15 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     },
   };
 
-  if (savedName) { startGame(); }
-  else { startGame(); showNameModal(); }
+  // 저장된 이름이 있으면 바로 시작, 없으면 이름 모달에서 이름을 정하거나 '이름 없이 바로 체험'을 고른 뒤에만 타이머·진행도를 시작합니다.
+  if (savedName) { state.learner = savedName; started = true; startGame(); }
+  else { showNameModal(); }
 
   function cleanup() {
     if (cleanedUp) return;
     cleanedUp = true;
     clearInterval(timerId);
+    if (modalClickHandler) { try { document.getElementById('modal-root')?.removeEventListener('click', modalClickHandler, true); } catch (_) {} modalClickHandler = null; }
     try { stopNeuralSpeak(); } catch (_) {}
     try { queue.cancel(); } catch (_) {}
     try { if (ballFx) ballFx.stop(); } catch (_) {}

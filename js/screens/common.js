@@ -1,9 +1,9 @@
 // 의왕시청소년수련관 3D 체험관 — 공통 헤더(← PLAY ON 3D · 🏠 홈) · 출처 · 사용법 · 푸터
-import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js?v=20261221-ctrl4';
-import { openModal, ICON_X } from '../core/ui.js?v=20261221-ctrl4';
-import { AI_IMAGES, PHOTO_SOURCES, CODE_SOURCES } from '../data/sources.js?v=20261221-ctrl4';
-import { installButtonHtml, mountInstallButtons } from '../core/pwa.js?v=20261221-ctrl4';
-import { getBranding } from '../core/store.js?v=20261221-ctrl4';
+import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js?v=20261221-muse1';
+import { openModal, ICON_X } from '../core/ui.js?v=20261221-muse1';
+import { AI_IMAGES, PHOTO_SOURCES, CODE_SOURCES } from '../data/sources.js?v=20261221-muse1';
+import { installButtonHtml, mountInstallButtons } from '../core/pwa.js?v=20261221-muse1';
+import { getBranding } from '../core/store.js?v=20261221-muse1';
 
 export const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/rentals';
 export const HUB_HOME = 'https://henry88587113-tech.github.io/playon-3d/#/';
@@ -21,23 +21,23 @@ function langDropHtml() {
 }
 
 export function header(active = 'home') {
+  // 일반 화면에는 관리자 버튼을 노출하지 않습니다. (담당자 전용 관리자는 주소 끝에 #/admin 을 붙여 열어요.)
   const nav = [
     ['lobby', '#/', `🏛️ ${t('nav.lobby').replace('🏛️ ', '')}`],
     ['play', '#/play', `🎮 ${t('nav.play')}`],
     ['quiz', '#/play?mode=quiz', `📝 ${t('home.ctaQuiz').replace('📝 ', '')}`],
-    ['admin', '#/admin', `🛠️ ${t('nav.admin')}`],
   ];
   const brand = getBranding();
   const logoIco = brand.logo ? `<img src="${brand.logo}" alt="logo" style="width:38px;height:38px;object-fit:contain;border-radius:8px;background:#fff">` : '<span class="brand-ico">🏛️</span>';
   return `
   <header class="topbar notranslate" translate="no">
-    <a class="hub-link" href="${HUB_URL}" id="hub-back-link">${esc(t('nav.hub'))}</a>
+    <a class="hub-link" href="${HUB_URL}" id="hub-back-link" target="_blank" rel="noopener noreferrer" title="${esc(t('nav.newTab'))}" aria-label="${esc(t('nav.hub'))} — ${esc(t('nav.newTab'))}">${esc(t('nav.hub'))} <sup aria-hidden="true">↗</sup></a>
     <a class="brand" href="#/">
       ${logoIco}
       <span>${esc(t('brand.name'))}<small>${esc(t('brand.sub'))}</small></span>
     </a>
     <nav class="topnav">
-      <a class="hub-home-link" href="${HUB_HOME}" id="hub-home-link" title="PLAY ON 3D">${esc(t('nav.hubHome'))}</a>
+      <a class="hub-home-link" href="${HUB_HOME}" id="hub-home-link" target="_blank" rel="noopener noreferrer" title="PLAY ON 3D — ${esc(t('nav.newTab'))}" aria-label="PLAY ON 3D ${esc(t('nav.hubHome'))} — ${esc(t('nav.newTab'))}">${esc(t('nav.hubHome'))} <sup aria-hidden="true">↗</sup></a>
       ${nav.map(([id, href, label]) => `<a href="${href}" class="${active === id ? 'on' : ''}" data-nav="${id}">${esc(label)}</a>`).join('')}
       <button type="button" id="nav-how">${esc('❓ ' + t('nav.guide'))}</button>
     </nav>
@@ -133,6 +133,6 @@ export function openHowTo() {
 export function footer() {
   return `<footer class="site-foot notranslate" translate="no">
     <span>${esc(t('home.foot'))}</span>
-    <span>© 2026 UIWANG YOUTH CENTER 3D EXPERIENCE · <a href="${HUB_HOME}">PLAY ON 3D 홈</a> · <a href="${HUB_URL}">PLAY ON 3D 대여 공간</a></span>
+    <span>© 2026 UIWANG YOUTH CENTER 3D EXPERIENCE · <a href="${HUB_HOME}" target="_blank" rel="noopener noreferrer" title="${esc(t('nav.newTab'))}">${esc(t('footer.hubHome'))} ↗</a> · <a href="${HUB_URL}" target="_blank" rel="noopener noreferrer" title="${esc(t('nav.newTab'))}">${esc(t('footer.hubRentals'))} ↗</a></span>
   </footer>`;
 }

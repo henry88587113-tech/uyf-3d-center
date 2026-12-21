@@ -1,15 +1,16 @@
 // 의왕시청소년수련관 3D 체험관 — 📝 문제 풀이만 모드 (이동 없이 4개 체험 존 문제에 집중)
-import { t, esc } from '../core/i18n.js?v=20261221-ctrl4';
-import { toast, fmtTime } from '../core/ui.js?v=20261221-ctrl4';
-import { buildQuizOnlySet } from '../data/questions.js?v=20261221-ctrl4';
-import { ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261221-ctrl4';
-import * as sfx from '../core/sfx.js?v=20261221-ctrl4';
-import * as store from '../core/store.js?v=20261221-ctrl4';
-import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261221-ctrl4';
+import { t, esc } from '../core/i18n.js?v=20261221-muse1';
+import { toast, fmtTime } from '../core/ui.js?v=20261221-muse1';
+import { buildQuizOnlySet } from '../data/questions.js?v=20261221-muse1';
+import { ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261221-muse1';
+import * as sfx from '../core/sfx.js?v=20261221-muse1';
+import * as store from '../core/store.js?v=20261221-muse1';
+import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261221-muse1';
 
 export function mountQuizOnly(root, { query = {} } = {}) {
-  let learner = String(query.name || store.getSavedName() || '').trim().slice(0, 20) || t('play.guest');
-  store.saveName(learner);
+  const savedNm = String(query.name || store.getSavedName() || '').trim().slice(0, 20);
+  if (savedNm) store.saveName(savedNm);
+  let learner = savedNm || t('play.guest');
   const state = {
     zone: query.zone && ZONE_IDS.includes(query.zone) ? query.zone : 'all',
     queue: [], qi: 0, score: 0, answers: [], phase: 'setup', startedAt: 0, finished: false, saved: false,
@@ -50,7 +51,6 @@ export function mountQuizOnly(root, { query = {} } = {}) {
         <div class="pp-hint" style="margin-top:4px">${esc(t('mode.tip'))}</div>
         <button type="button" class="btn btn-blue btn-big" id="qo-start" style="width:100%;margin-top:14px">${esc(t('mode.start'))}</button>
         <div class="row" style="justify-content:center;margin-top:10px">
-          <a class="btn btn-white btn-sm" href="#/admin">🛠️ ${esc(t('nav.admin'))}</a>
           <button type="button" class="btn btn-ghost btn-sm" id="qo-how">❓ ${esc(t('nav.guide'))}</button>
         </div>
       </div>`;
@@ -62,7 +62,7 @@ export function mountQuizOnly(root, { query = {} } = {}) {
       const nmEl = root.querySelector('#qo-name'); if (nmEl) nmEl.textContent = nm;
       startQuiz();
     });
-    wrap.querySelector('#qo-how').addEventListener('click', async () => { const { openHowTo } = await import('./common.js?v=20261221-ctrl4'); openHowTo(); });
+    wrap.querySelector('#qo-how').addEventListener('click', async () => { const { openHowTo } = await import('./common.js?v=20261221-muse1'); openHowTo(); });
   }
 
   function startQuiz() {
@@ -179,7 +179,6 @@ export function mountQuizOnly(root, { query = {} } = {}) {
         </div>
         <div class="row" style="justify-content:center;margin-top:14px">
           <button type="button" class="btn btn-amber" id="qo-again">${esc(t('play.again'))}</button>
-          <a class="btn btn-white" href="#/admin">${esc(t('play.goAdmin'))}</a>
           <a class="btn btn-ghost" href="#/">${esc(t('play.goHome'))}</a>
         </div>
       </div>`;

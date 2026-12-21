@@ -1,5 +1,5 @@
 // 의왕시청소년수련관 3D 체험관 — 7개국어(i18n) 엔진 (KO · EN · JA · ZH · VI · ID · ES)
-import { DICT, LANGS } from '../data/i18n-dict.js?v=20261221-ctrl4';
+import { DICT, LANGS } from '../data/i18n-dict.js?v=20261221-muse1';
 
 const IDX = { en: 1, ja: 2, zh: 3, vi: 4, id: 5, es: 6 };
 const LS_KEY = 'uyf3d_lang_v1';
@@ -24,8 +24,17 @@ export function setLang(code) {
   lang = code;
   try { localStorage.setItem(LS_KEY, code); } catch (_) {}
   document.documentElement.lang = langInfo().htmlLang;
+  applyDocTitle();
   listeners.forEach((fn) => { try { fn(code); } catch (e) { console.error(e); } });
 }
+function applyDocTitle() {
+  try {
+    const row = DICT['doc.title'];
+    if (!row) return;
+    document.title = lang === 'ko' ? row[0] : (row[IDX[lang]] ?? row[0]);
+  } catch (_) {}
+}
+applyDocTitle();
 export function onLangChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 // 한 줄 번역. vars 로 {name} 치환.

@@ -13,6 +13,7 @@ export const LANGS = [
 export const DICT = {
   // ---------- 브랜드/공통 ----------
   'nav.hub': ['← PLAY ON 3D', '← PLAY ON 3D', '← PLAY ON 3D', '← PLAY ON 3D', '← PLAY ON 3D', '← PLAY ON 3D', '← PLAY ON 3D'],
+  'nav.newTab': ['새 탭에서 열려요 ↗', 'Opens in a new tab ↗', '新しいタブで開きます ↗', '在新标签页打开 ↗', 'Mở trong thẻ mới ↗', 'Terbuka di tab baru ↗', 'Se abre en una pestaña nueva ↗'],
   'nav.hubHome': ['🏠 홈', '🏠 Home', '🏠 ホーム', '🏠 首页', '🏠 Trang chủ', '🏠 Beranda', '🏠 Inicio'],
   'nav.lobby': ['🏛️ 수련관 로비', '🏛️ Center lobby', '🏛️ センターロビー', '🏛️ 中心大厅', '🏛️ Sảnh trung tâm', '🏛️ Lobi pusat', '🏛️ Vestíbulo'],
   'brand.name': ['의왕시청소년수련관 3D 체험관', 'Uiwang Youth Center 3D', '義王市青少年修練館 3D体験館', '义王市青少年修炼馆 3D体验馆', 'Phòng trải nghiệm 3D Trung tâm Thanh thiếu niên Uiwang', 'Pusat Pengalaman 3D Pusat Pemuda Uiwang', 'Experiencia 3D Centro Juvenil de Uiwang'],
@@ -82,6 +83,10 @@ export const DICT = {
   'home.centerDesc': ['경기 의왕시 문화공원로 33 · ☎ 031-477-1881 · 대상: 초등 4~6학년 ~ 중등 3학년 (방과후아카데미 정원 60명)', '33 Munhwagongwon-ro, Uiwang-si, Gyeonggi · ☎ 031-477-1881 · Ages: grades 4–9 (after-school academy, 60 seats)', '京畿道義王市文化公園路33 · ☎ 031-477-1881 · 対象：小学4〜6年〜中学3年（放課後アカデミー定員60名）', '京畿道义王市文化公园路33 · ☎ 031-477-1881 · 对象：小学4~6年级~初中3年级（课后学院定员60名）', '33 Munhwagongwon-ro, Uiwang-si, Gyeonggi · ☎ 031-477-1881 · Độ tuổi: lớp 4–9 (học bán trú 60 chỗ)', '33 Munhwagongwon-ro, Uiwang-si, Gyeonggi · ☎ 031-477-1881 · Usia: kelas 4–9 (akademi usai sekolah, 60 kursi)', '33 Munhwagongwon-ro, Uiwang-si, Gyeonggi · ☎ 031-477-1881 · Edades: grados 4–9 (academia extraescolar, 60 plazas)'],
   'home.centerNote': ['위 외관 사진은 분위기 안내용 예시 사진이며 실제 의왕시청소년수련관 건물이 아닙니다.', 'The exterior photo above is illustrative and not the actual Uiwang Youth Center building.', '上の外観写真は雰囲気紹介用の例示写真で、実際の義王市青少年修練館の建物ではありません。', '上方外观照片仅为氛围示例，并非实际的义王市青少年修炼馆建筑。', 'Ảnh mặt ngoài ở trên chỉ mang tính minh họa, không phải tòa nhà thực của Trung tâm Uiwang.', 'Foto eksterior di atas hanya ilustrasi, bukan gedung Pusat Pemuda Uiwang yang sebenarnya.', 'La foto exterior de arriba es ilustrativa y no es el edificio real del Centro Juvenil de Uiwang.'],
   'home.foot': ["※ 실제 의왕시청소년수련관과 무관한 체험용 3D 학습 데모입니다. 문제는 자체 제작했습니다.","※ A 3D learning demo not affiliated with the actual Uiwang Youth Center. Questions are original.","※ 実際の義王市青少年修練館とは無関係の体験用3D学習デモです。問題は独自作成しました。","※ 本游戏为与真实义王市青少年修炼馆无关的体验用3D学习演示。题目为自编。","※ Bản demo học tập 3D mô phỏng, không liên quan Trung tâm Thanh thiếu niên Uiwang thật. Câu hỏi tự biên soạn.","※ Demo belajar 3D untuk latihan, tidak terkait Pusat Pemuda Uiwang sebenarnya. Soal dibuat sendiri.","※ Demo 3D de práctica sin relación con el Centro Juvenil de Uiwang real. Las preguntas son propias."],
+  'footer.hubHome': ['PLAY ON 3D 홈', 'PLAY ON 3D Home', 'PLAY ON 3D ホーム', 'PLAY ON 3D 首页', 'Trang chủ PLAY ON 3D', 'Beranda PLAY ON 3D', 'Inicio de PLAY ON 3D'],
+  'footer.hubRentals': ['PLAY ON 3D 대여 공간', 'PLAY ON 3D Rentals', 'PLAY ON 3D レンタル', 'PLAY ON 3D 租赁空间', 'Cho thuê PLAY ON 3D', 'Sewa PLAY ON 3D', 'Alquileres PLAY ON 3D'],
+  'home.centerAlt': ['청소년수련관 외관 예시 사진', 'Uiwang Youth Center exterior photo', '青少年修練館の外観写真', '青少年修炼馆外观示例照片', 'Ảnh minh họa mặt ngoài trung tâm', 'Foto tampak luar pusat pemuda', 'Foto del exterior del centro juvenil'],
+  'doc.title': ['의왕시청소년수련관 3D 체험관 — 4개 체험 존 · 스탬프 10개 EXIT 탈출', 'Uiwang Youth Center 3D — 4 zones · 10 stamps to escape via EXIT', '義王市青少年修練館 3D体験館 — 4つの体験ゾーン・スタンプ10個でEXIT脱出', '义王市青少年修炼馆 3D体验馆 — 4个体验区 · 集齐10枚印章开启EXIT', 'Trung tâm Uiwang 3D — 4 khu trải nghiệm · 10 tem mở cửa EXIT', 'Pusat Pemuda Uiwang 3D — 4 zona · 10 stempel buka EXIT', 'Centro Juvenil Uiwang 3D — 4 zonas · 10 sellos para abrir la salida EXIT'],
 
   // ---------- 존 ----------
   'zone.barista': ['☕ 바리스타·진로 존', '☕ Barista & career zone', '☕ バリスタ・進路ゾーン', '☕ 咖啡师·生涯区', '☕ Khu barista & hướng nghiệp', '☕ Zona barista & karier', '☕ Zona barista y carrera'],
@@ -113,6 +118,9 @@ export const DICT = {
   'play.namePh': ['예: 김의왕', 'e.g. Alex Kim', '例：キム・ウィワン', '例如：金义王', 'VD: Minh Anh', 'Contoh: Budi', 'Ej.: Ana Kim'],
   'play.nameErr': ['이름을 입력해 주세요', 'Please enter your name', '名前を入力してください', '请输入姓名', 'Hãy nhập tên', 'Masukkan nama', 'Escribe tu nombre'],
   'play.nameGo': ['시작하기 🚀', 'Start 🚀', 'スタート 🚀', '开始 🚀', 'Bắt đầu 🚀', 'Mulai 🚀', 'Empezar 🚀'],
+  'play.nameNote': ['이름은 이 기기에만 저장돼요. 서버로 보내지 않아요.', 'Your name is saved only on this device — never sent to a server.', '名前はこの端末にのみ保存され、サーバーには送信されません。', '姓名只保存在本设备，不会发送到服务器。', 'Tên chỉ lưu trên thiết bị này, không gửi lên máy chủ.', 'Nama disimpan hanya di perangkat ini — tidak dikirim ke server.', 'Tu nombre se guarda solo en este dispositivo y nunca se envía a un servidor.'],
+  'play.nameSkip': ['이름 없이 바로 체험하기', 'Try now without a name', '名前なしですぐ体験', '不填姓名直接体验', 'Trải nghiệm ngay không cần tên', 'Langsung coba tanpa nama', 'Probar ahora sin nombre'],
+  'play.resumeToast': ['이어서 체험해요! (스탬프 {n}개)', 'Picking up where you left off! ({n} stamps)', '続きから体験します！（スタンプ{n}個）', '继续上次的体验！（印章 {n} 枚）', 'Tiếp tục từ chỗ đã dừng! ({n} tem)', 'Melanjutkan! ({n} stempel)', '¡Seguimos donde lo dejaste! ({n} sellos)'],
   'play.score': ['점수', 'Score', 'スコア', '分数', 'Điểm', 'Skor', 'Puntos'],
   'play.time': ['시간', 'Time', '時間', '时间', 'Thời gian', 'Waktu', 'Tiempo'],
   'play.guest': ['체험자', 'Explorer', '体験者', '体验者', 'Người trải nghiệm', 'Pengunjung', 'Visitante'],

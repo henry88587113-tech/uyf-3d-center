@@ -2,7 +2,7 @@
 // · 초등 4~6학년 ~ 중등 3학년 눈높이 (level: 'e' 초등 / 'm' 중등)
 // · 모든 문항 4지선다 · 단일 정답(answer: 0~3) · 쉬운 해설(explain)
 // · 출판사 교과서·문제집 지문 복사 없이 자체 작성
-import { ZONES, ZONE_IDS, zoneById } from './center.js?v=20261221-ctrl4';
+import { ZONES, ZONE_IDS, zoneById } from './center.js?v=20261221-muse1';
 
 export const QUESTIONS = [
   // ============================== ☕ 바리스타·진로 존 (15) ==============================

@@ -1,6 +1,6 @@
 // 의왕시청소년수련관 3D 체험관 — 엑셀(.xlsx) 내보내기 (5시트: 요약 · 학생별 · 프로그램별 · 주간추이 · 전체이력)
-import { computeStats, listPlays } from './store.js?v=20261221-ctrl4';
-import { ZONES, ZONE_IDS, zoneById, CENTER_INFO } from '../data/center.js?v=20261221-ctrl4';
+import { computeStats, listPlays } from './store.js?v=20261221-muse1';
+import { ZONES, ZONE_IDS, zoneById, CENTER_INFO } from '../data/center.js?v=20261221-muse1';
 
 const zoneKo = (id) => { const z = zoneById(id); return z ? z.ko : id; };
 function fmt(iso) {

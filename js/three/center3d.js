@@ -1,7 +1,7 @@
 // 의왕시청소년수련관 3D 체험관 — 밝고 활기찬 수련관 로비 + 4개 체험 존 + EXIT 3D 공간
 // (☕ 바리스타·진로 존 / 🏀 농구·풋살 체육관 존 / 📜 한국사·교양 존 / 🔬 실험과학·큐로봇 존 / 🚪 EXIT)
-import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261221-ctrl4';
-import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261221-ctrl4';
+import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261221-muse1';
+import { STATIONS, ZONES, ZONE_IDS, zoneById } from '../data/center.js?v=20261221-muse1';
 
 // 걷기 가능 범위(로비 벽 안쪽) · 충돌 반경
 export const CENTER_BOUNDS = { minX: -13.5, maxX: 13.5, minZ: -9.5, maxZ: 9.3 };
@@ -206,7 +206,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     addObstacle(2.7, 5.9, 5.85, 7.0);
     // 데스크 옆 화분
     potPlant(6.9, 0, 7.4);
-    addObstacle(6.45, 7.35, 6.95, 7.85);
+    addObstacle(6.55, 7.25, 7.05, 7.75);
   }
   // 오늘의 체험 안내 보드 (오른쪽 벽면)
   textPlate(2.7, 2.3, (c, w, h) => {
@@ -481,6 +481,7 @@ export function createCenter(scene, { tex, engine = null } = {}) {
     cafeTable(-9.8, 4.3);
     // 화분 + 현수막
     potPlant(-14.0, 0, 4.4, 1.05);
+    addObstacle(-14.55, -13.45, 3.85, 4.95); // 화분 관통 금지 (캐릭터가 화분을 뚫고 지나가지 않도록)
     textPlate(3.6, 0.62, (c, w, h) => {
       c.fillStyle = '#c26a1b'; roundRect(c, 0, 0, w, h, 20); c.fill();
       c.fillStyle = '#fff'; c.font = `900 ${Math.round(h * 0.5)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
