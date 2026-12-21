@@ -1,12 +1,12 @@
 // 의왕시청소년수련관 3D 체험관 — 앱 라우터 (#/ , #/play, #/play?mode=quiz, #/admin)
-import { mountHome } from './screens/home.js?v=20261221-ctrl1';
-import { mountPlay } from './screens/play.js?v=20261221-ctrl1';
-import { mountQuizOnly } from './screens/quizonly.js?v=20261221-ctrl1';
-import { mountAdmin } from './screens/admin.js?v=20261221-ctrl1';
-import { closeModal } from './core/ui.js?v=20261221-ctrl1';
-import { getLang, setLang, LANGS } from './core/i18n.js?v=20261221-ctrl1';
-import { initPwa } from './core/pwa.js?v=20261221-ctrl1';
-import * as store from './core/store.js?v=20261221-ctrl1';
+import { mountHome } from './screens/home.js?v=20261221-ctrl2';
+import { mountPlay } from './screens/play.js?v=20261221-ctrl2';
+import { mountQuizOnly } from './screens/quizonly.js?v=20261221-ctrl2';
+import { mountAdmin } from './screens/admin.js?v=20261221-ctrl2';
+import { closeModal } from './core/ui.js?v=20261221-ctrl2';
+import { getLang, setLang, LANGS } from './core/i18n.js?v=20261221-ctrl2';
+import { initPwa } from './core/pwa.js?v=20261221-ctrl2';
+import * as store from './core/store.js?v=20261221-ctrl2';
 
 const root = document.getElementById('app');
 let cleanup = null;

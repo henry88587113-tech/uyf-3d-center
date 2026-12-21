@@ -1,20 +1,20 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 플레이 화면
 // 자유 이동(WASD·방향키·바닥 클릭·방향 패드·한국어 음성 이동) + 4개 체험 존 문제 + 스탬프 10개 → EXIT 탈출
-import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261221-ctrl1';
-import { createCenter } from '../three/center3d.js?v=20261221-ctrl1';
-import { createAvatar } from '../three/avatar.js?v=20261221-ctrl1';
-import { t, getLang, esc } from '../core/i18n.js?v=20261221-ctrl1';
-import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261221-ctrl1';
-import { buildRoundPlan } from '../data/questions.js?v=20261221-ctrl1';
-import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261221-ctrl1';
-import * as sfx from '../core/sfx.js?v=20261221-ctrl1';
-import * as store from '../core/store.js?v=20261221-ctrl1';
-import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-ctrl1';
-import { createActionQueue } from '../core/action-queue.js?v=20261221-ctrl1';
-import { mountModeToggle } from '../core/control-mode.js?v=20261221-ctrl1';
-import { triggerInstall } from '../core/pwa.js?v=20261221-ctrl1';
-import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261221-ctrl1';
-import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261221-ctrl1';
+import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261221-ctrl2';
+import { createCenter } from '../three/center3d.js?v=20261221-ctrl2';
+import { createAvatar } from '../three/avatar.js?v=20261221-ctrl2';
+import { t, getLang, esc } from '../core/i18n.js?v=20261221-ctrl2';
+import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261221-ctrl2';
+import { buildRoundPlan } from '../data/questions.js?v=20261221-ctrl2';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261221-ctrl2';
+import * as sfx from '../core/sfx.js?v=20261221-ctrl2';
+import * as store from '../core/store.js?v=20261221-ctrl2';
+import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-ctrl2';
+import { createActionQueue } from '../core/action-queue.js?v=20261221-ctrl2';
+import { mountModeToggle } from '../core/control-mode.js?v=20261221-ctrl2';
+import { triggerInstall } from '../core/pwa.js?v=20261221-ctrl2';
+import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261221-ctrl2';
+import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261221-ctrl2';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -200,6 +200,9 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   function onPanelResize() { applyPanelUi(); }
   window.addEventListener('resize', onPanelResize);
   applyPanelUi();
+  // 20261221-ctrl1: UI 언어에 맞춘 존 이름·짧은 이름 (영어/일본어 등에서 한글 누출 제거)
+  const zName = (z) => (z ? t(`zoneName.${z.id}`) : '');
+  const zShort = (z) => (z ? t(`zoneShort.${z.id}`) : '');
   const bubble = root.querySelector('#pg-bubble');
   const stampsEl = root.querySelector('#pg-stamps');
   const exitHint = root.querySelector('#pg-exit-hint');
@@ -212,7 +215,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     const allDone = state.stamps >= STAMP_TOTAL;
     quickEl.innerHTML = ZONES.map((z) => {
       const done = state.zonesDone.has(z.id); const have = state.zoneStamps[z.id] || 0;
-      return `<button type="button" class="quick-chip ${done ? 'done' : ''}" data-qzone="${z.id}"><span class="qc-ic">${z.emoji}</span>${esc(z.short)}${done ? ' ✅' : ` ${have}/${z.stamps}`}</button>`;
+      return `<button type="button" class="quick-chip ${done ? 'done' : ''}" data-qzone="${z.id}"><span class="qc-ic">${z.emoji}</span>${esc(zShort(z))}${done ? ' ✅' : ` ${have}/${z.stamps}`}</button>`;
     }).join('') + `<button type="button" class="quick-chip ${allDone ? 'open' : ''}" data-qexit="1"><span class="qc-ic">🚪</span>EXIT</button>`;
     quickEl.querySelectorAll('.quick-chip').forEach((b) => b.addEventListener('click', () => {
       sfx.sfxTap();
@@ -225,7 +228,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       if (state.zonesDone.has(id)) { toast(t('play.alreadyDone')); return; }
       if (queue.busy) cancelCommands();
       standIfSeated();
-      setBubble(`👣 ${t('play.cmdGoing')} ${z.ko}`);
+      setBubble(`👣 ${t('play.cmdGoing')} ${zName(z)}`);
       const via = routeVia(avatar.root.position, s);
       walkTarget(s.x, s.z, null, via);
     }));
@@ -608,7 +611,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     }
     stopMoving();
     avatar.play(cmd.anim);
-    setBubble(`${cmd.emoji} ${cmd.ko}`);
+    setBubble(`${cmd.emoji} ${t('cmd.' + cmd.actionId)}`);
     sfx.sfxTap();
     if (cmd.actionId === 'wave') toast(t('voice.waved'));
     else if (cmd.actionId === 'greet') toast(t('voice.bowed'));
@@ -647,10 +650,10 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         const kd = center.zoneDir[cmd.dest];
         if (kd) avatar.faceTo(kd.kiosk.position.x, kd.kiosk.position.z, true);
         if (cmd.look || !cmd.chainLast) {
-          setBubble(t('play.zoneArrive', { name: zoneById(cmd.dest).ko }));
+          setBubble(t('play.zoneArrive', { name: zName(zoneById(cmd.dest)) }));
           await ctx.sleep(260);
         } else if (state.zonesDone.has(cmd.dest)) { setBubble(t('play.alreadyDone')); await ctx.sleep(120); }
-        else { setBubble(t('play.zoneArrive', { name: zoneById(cmd.dest).ko })); await ctx.sleep(60); openZone(cmd.dest); }
+        else { setBubble(t('play.zoneArrive', { name: zName(zoneById(cmd.dest)) })); await ctx.sleep(60); openZone(cmd.dest); }
       } else { await ctx.sleep(80); }
       return;
     }
@@ -723,8 +726,8 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   function renderVcmdChips() {
     const html = [];
     CHAIN_CHIPS.forEach(([k, cmd]) => html.push(`<button type="button" class="vcmd-chip chain" data-text="${esc(cmd)}">${esc(t(k))}</button>`));
-    quickMoveCommands().forEach((c) => html.push(`<button type="button" class="vcmd-chip ${c.kind === 'stop' ? 'stop' : ''}" data-qid="${esc(c.id)}">${esc(c.chip)}</button>`));
-    quickActionCommands().forEach((c) => html.push(`<button type="button" class="vcmd-chip action" data-qid="${esc(c.id)}">${esc(c.chip)}</button>`));
+    quickMoveCommands().forEach((c) => { const em = ((c.chip || '').trim().split(' ')[0] || ''); html.push(`<button type="button" class="vcmd-chip ${c.kind === 'stop' ? 'stop' : ''}" data-qid="${esc(c.id)}">${esc(em + ' ' + t('cmd.' + c.id))}</button>`); });
+    quickActionCommands().forEach((c) => html.push(`<button type="button" class="vcmd-chip action" data-qid="${esc(c.id)}">${esc((c.emoji ? c.emoji + ' ' : '') + t('cmd.' + c.id))}</button>`));
     html.push(`<button type="button" class="vcmd-chip action" data-text="슛 해">🏀 ${esc(t('vmode.chipShoot'))}</button>`);
     vcmdChips.innerHTML = html.join('');
     vcmdChips.querySelectorAll('.vcmd-chip').forEach((b) => b.addEventListener('click', () => {
@@ -787,7 +790,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     if (stampsEl) {
       stampsEl.innerHTML = ZONES.map((z) => {
         const have = state.zoneStamps[z.id]; const done = state.zonesDone.has(z.id);
-        return Array.from({ length: z.stamps }, (_, i) => `<span class="stamp-slot ${i < have ? 'on' : ''} ${done ? 'done' : ''}" style="--zc:${z.color}" data-zone="${z.id}" title="${esc(z.short)} ${i + 1}/${z.stamps}">${i < have ? z.emoji : '☆'}</span>`).join('');
+        return Array.from({ length: z.stamps }, (_, i) => `<span class="stamp-slot ${i < have ? 'on' : ''} ${done ? 'done' : ''}" style="--zc:${z.color}" data-zone="${z.id}" title="${esc(zShort(z))} ${i + 1}/${z.stamps}">${i < have ? z.emoji : '☆'}</span>`).join('');
       }).join('');
     }
     if (state.stamps >= STAMP_TOTAL) { exitHint.textContent = t('play.exitOpenBadge'); exitHint.classList.add('open'); }
@@ -819,8 +822,8 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       const have = state.zoneStamps[rec.id]; const left = rec.stamps - have;
       obj = {
         kind: 'zone', emoji: rec.emoji, title: t(rec.key),
-        sub: `${t(rec.descKey)} ${t('play.descZone', { name: rec.ko, have, goal: rec.stamps })}`,
-        label: t('play.actZoneQuiz', { name: rec.ko, n: left }),
+        sub: `${t(rec.descKey)} ${t('play.descZone', { name: zName(rec), have, goal: rec.stamps })}`,
+        label: t('play.actZoneQuiz', { name: zName(rec), n: left }),
         act: () => visitZone(rec.id),
       };
     } else {
@@ -878,7 +881,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     nearEl.hidden = false; nearEl.classList.add('on');
     if (best.kind === 'zone') {
       const z = zoneById(best.id);
-      nearEl.textContent = t('play.nearZone', { name: z.ko });
+      nearEl.textContent = t('play.nearZone', { name: zName(z) });
       nearEl.dataset.kind = 'zone'; nearEl.dataset.id = best.id;
     } else {
       nearEl.textContent = state.stamps >= STAMP_TOTAL ? t('play.nearExitOpen') : t('play.nearExitLocked', { n: state.stamps });
@@ -914,9 +917,9 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     if (Math.hypot(p.x - s.x, p.z - s.z) < 1.35) { openZone(id); return; }
     if (queue.busy) cancelCommands();
     standIfSeated();
-    setBubble(`👣 ${t('play.cmdGoing')} ${z.ko}`);
+    setBubble(`👣 ${t('play.cmdGoing')} ${zName(z)}`);
     const via = routeVia(avatar.root.position, s);
-    walkTarget(s.x, s.z, () => { setBubble(t('play.zoneArrive', { name: z.ko })); openZone(id); }, via);
+    walkTarget(s.x, s.z, () => { setBubble(t('play.zoneArrive', { name: zName(z) })); openZone(id); }, via);
   }
 
   function openZone(id) {
@@ -946,7 +949,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       recorded = false; solved = false;
       inner.innerHTML = `
         <div class="quiz-head">
-          <h3>${z.emoji} ${esc(t('play.quizTitle', { name: z.ko }))}</h3>
+          <h3>${z.emoji} ${esc(t('play.quizTitle', { name: zName(z) }))}</h3>
           ${dotsHtml()}
         </div>
         <div style="margin-top:8px">
@@ -986,7 +989,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         if (zDone) state.zonesDone.add(id);
         saveProgress(); syncCenter(); updateHud(); renderPanel();
         if (zDone) sfx.sfxDoor(); else sfx.sfxStamp();
-        const msg = zDone ? t('play.zoneDoneToast', { name: z.ko }) : t('play.stampToast', { n: state.stamps });
+        const msg = zDone ? t('play.zoneDoneToast', { name: zName(z) }) : t('play.stampToast', { n: state.stamps });
         stageToast(msg, 1900); toast(msg);
         const dots = document.querySelector('.quiz-dots'); if (dots) dots.outerHTML = dotsHtml();
         if (state.stamps >= STAMP_TOTAL) {
@@ -1018,7 +1021,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         <div class="quiz-result zone-finish">
           <div class="big">🏆</div>
           <h2>${esc(t('play.zoneFinish'))}</h2>
-          <p>${esc(t('play.zoneFinishSub', { name: z.ko, goal }))}</p>
+          <p>${esc(t('play.zoneFinishSub', { name: zName(z), goal }))}</p>
           <div class="complete-stats">
             <div class="cstat"><b>${state.zoneStamps[id]} / ${goal}</b><span>${esc(t('home.stamps', { n: goal }))}</span></div>
             <div class="cstat"><b>${state.stamps} / ${STAMP_TOTAL}</b><span>${esc(t('play.stampBadge', { n: state.stamps }).split(' ')[0])}</span></div>
@@ -1089,7 +1092,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     });
     const weak = byZone.filter((s) => s.total > 0 && s.pct < 70).sort((a, b) => a.pct - b.pct);
     const strong = byZone.filter((s) => s.total > 0 && s.pct >= 85).sort((a, b) => b.pct - a.pct);
-    const barRow = (s) => `<div class="cbar-row"><span class="lb">${s.zone.emoji} ${esc(s.zone.short)}</span><span class="bar"><i style="width:${s.pct}%;background:${s.pct >= 70 ? 'linear-gradient(90deg,#52dfa1,#16a566)' : 'linear-gradient(90deg,#ffb07a,#e2564a)'}"></i></span><span>${s.pct}%</span></div>`;
+    const barRow = (s) => `<div class="cbar-row"><span class="lb">${s.zone.emoji} ${esc(zShort(s.zone))}</span><span class="bar"><i style="width:${s.pct}%;background:${s.pct >= 70 ? 'linear-gradient(90deg,#52dfa1,#16a566)' : 'linear-gradient(90deg,#ffb07a,#e2564a)'}"></i></span><span>${s.pct}%</span></div>`;
     openModal(`
       <div class="quiz-result">
         <button class="x" data-close aria-label="${esc(t('common.close'))}">${ICON_X}</button>
@@ -1104,8 +1107,8 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
         <div class="cbars">
           <div style="font-weight:900;color:var(--navy);margin-top:6px">${esc(t('play.zoneStatsTitle'))}</div>
           ${byZone.map(barRow).join('')}
-          ${weak.length ? `<div style="font-weight:900;color:#b02a1f;margin-top:8px">${esc(t('admin.weakTitle'))}: ${weak.map((s) => `${esc(s.zone.short)} ${s.pct}%`).join(', ')}</div>` : `<div style="font-size:13px;color:#0c7a4c;font-weight:900;margin-top:8px">${esc(t('play.completeNone'))}</div>`}
-          ${strong.length ? `<div style="font-weight:900;color:#0c7a4c;margin-top:6px">${esc(t('play.strongTitle'))}: ${strong.map((s) => `${esc(s.zone.short)} ${s.pct}%`).join(', ')}</div>` : ''}
+          ${weak.length ? `<div style="font-weight:900;color:#b02a1f;margin-top:8px">${esc(t('admin.weakTitle'))}: ${weak.map((s) => `${esc(zShort(s.zone))} ${s.pct}%`).join(', ')}</div>` : `<div style="font-size:13px;color:#0c7a4c;font-weight:900;margin-top:8px">${esc(t('play.completeNone'))}</div>`}
+          ${strong.length ? `<div style="font-weight:900;color:#0c7a4c;margin-top:6px">${esc(t('play.strongTitle'))}: ${strong.map((s) => `${esc(zShort(s.zone))} ${s.pct}%`).join(', ')}</div>` : ''}
         </div>
         <div class="row" style="justify-content:center;margin-top:14px">
           <button type="button" class="btn btn-amber" id="pg-again">${esc(t('play.again'))}</button>
@@ -1177,7 +1180,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
     orbit.apply();
     const rec = ZONES.find((z) => !state.zonesDone.has(z.id));
     if (state.stamps >= STAMP_TOTAL) setBubble(t('play.descExit'));
-    else if (rec) setBubble(t('play.descZone', { name: rec.ko, have: state.zoneStamps[rec.id], goal: rec.stamps }));
+    else if (rec) setBubble(t('play.descZone', { name: zName(rec), have: state.zoneStamps[rec.id], goal: rec.stamps }));
     if (pendingZone) {
       const zid = pendingZone; pendingZone = null;
       setTimeout(() => { if (!cleanedUp && !state.zonesDone.has(zid)) visitZone(zid); }, 700);

@@ -1,13 +1,13 @@
 // 의왕시청소년수련관 3D 체험관 — 전용 관리자
 // (불빛 순서 가이드 · 샘플 데이터 24명·60+세션 · 프로그램별 분석 · 주간 그래프 · 엑셀 5시트)
-import { t, esc } from '../core/i18n.js?v=20261221-ctrl1';
-import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261221-ctrl1';
-import * as store from '../core/store.js?v=20261221-ctrl1';
-import { openModal, toast, fmtDate, fmtDur, fmtTime, ICON_X } from '../core/ui.js?v=20261221-ctrl1';
-import { exportExcel } from '../core/excel.js?v=20261221-ctrl1';
-import { QUESTIONS, auditBank, bankCount, questionsByZone } from '../data/questions.js?v=20261221-ctrl1';
-import { ZONES, ZONE_IDS, zoneById, STAMP_TOTAL } from '../data/center.js?v=20261221-ctrl1';
-import { RESEARCH } from '../data/sources.js?v=20261221-ctrl1';
+import { t, esc } from '../core/i18n.js?v=20261221-ctrl2';
+import { header, bindHeader, sourceButton, bindSource, footer, HUB_URL } from './common.js?v=20261221-ctrl2';
+import * as store from '../core/store.js?v=20261221-ctrl2';
+import { openModal, toast, fmtDate, fmtDur, fmtTime, ICON_X } from '../core/ui.js?v=20261221-ctrl2';
+import { exportExcel } from '../core/excel.js?v=20261221-ctrl2';
+import { QUESTIONS, auditBank, bankCount, questionsByZone } from '../data/questions.js?v=20261221-ctrl2';
+import { ZONES, ZONE_IDS, zoneById, STAMP_TOTAL } from '../data/center.js?v=20261221-ctrl2';
+import { RESEARCH } from '../data/sources.js?v=20261221-ctrl2';
 
 const TABS = ['dash', 'students', 'programs', 'log', 'hub'];
 const TAB_KEY = { dash: 'admin.tabDash', students: 'admin.tabStudents', programs: 'admin.tabPrograms', log: 'admin.tabLog', hub: 'admin.tabHub' };
