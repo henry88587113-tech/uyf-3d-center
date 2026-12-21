@@ -717,3 +717,28 @@ body.vmode-voice .move-hint { display: none; }
 /* 데스크톱에서는 슬림 바 숨김(모바일 전용) */
 .panel-slim { display: none; }
 @media (max-width: 980px) { .panel-slim { display: flex; } }
+
+/* ================= 20261221-ctrl1 — 시선 회전 필 ◀ 🔄 ▶ (드래그 없이 누르는 회전 · 360°) ================= */
+.cam-ctl { position: absolute; right: 14px; bottom: 114px; z-index: 12; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(8, 20, 44, .72); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cam-ctl .cam-btn { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; font-size: 15px; font-weight: 900; line-height: 1; display: grid; place-items: center; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.cam-ctl .cam-btn:hover { background: rgba(255, 255, 255, .28); }
+.cam-ctl .cam-btn.active, .cam-ctl .cam-btn:active { background: linear-gradient(135deg, #ffcf5a, #f59e0b); color: #3d2500; transform: scale(.95); }
+@media (max-width: 980px) {
+  .cam-ctl { left: 50%; right: auto; transform: translateX(-50%); bottom: 110px; padding: 3px; gap: 3px; }
+  .cam-ctl .cam-btn { width: 36px; height: 36px; font-size: 13.5px; }
+}
+@media (max-width: 980px) and (orientation: landscape) and (max-height: 520px) {
+  .cam-ctl { bottom: 112px; }
+  .cam-ctl .cam-btn { width: 32px; height: 32px; font-size: 12.5px; }
+}
+
+/* 20261221-ctrl1 — uyf: 자판(키) 모드에서는 우하단 voice-dock 위로 · 모바일 키 모드는 가운데 아래 */
+body.vmode-key .cam-ctl { bottom: 237px; }
+@media (max-width: 980px) {
+  .cam-ctl { left: auto; right: 8px; transform: none; bottom: 188px; }
+  body.vmode-key .cam-ctl { right: auto; left: 50%; transform: translateX(-50%); bottom: 110px; }
+}
+@media (max-width: 980px) and (orientation: landscape) and (max-height: 520px) {
+  .cam-ctl { bottom: 112px; }
+  body.vmode-key .cam-ctl { left: 50%; right: auto; transform: translateX(-50%); bottom: 110px; }
+}

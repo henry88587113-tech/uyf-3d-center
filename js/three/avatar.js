@@ -1,5 +1,5 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 청소년 체험자 아바타 (걷기/자유 이동/앉기/일어서기/손 흔들기/인사/신나기)
-import { THREE } from './engine.js?v=20261220-polish1';
+import { THREE } from './engine.js?v=20261221-ctrl1';
 
 const SKIN = '#f7cfa8';
 const HAIR = '#2b1d16';

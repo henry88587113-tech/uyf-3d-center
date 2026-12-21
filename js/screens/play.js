@@ -1,20 +1,20 @@
 // 의왕시청소년수련관 3D 체험관 — 3D 플레이 화면
 // 자유 이동(WASD·방향키·바닥 클릭·방향 패드·한국어 음성 이동) + 4개 체험 존 문제 + 스탬프 10개 → EXIT 탈출
-import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261220-polish1';
-import { createCenter } from '../three/center3d.js?v=20261220-polish1';
-import { createAvatar } from '../three/avatar.js?v=20261220-polish1';
-import { t, getLang, esc } from '../core/i18n.js?v=20261220-polish1';
-import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261220-polish1';
-import { buildRoundPlan } from '../data/questions.js?v=20261220-polish1';
-import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261220-polish1';
-import * as sfx from '../core/sfx.js?v=20261220-polish1';
-import * as store from '../core/store.js?v=20261220-polish1';
-import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261220-polish1';
-import { createActionQueue } from '../core/action-queue.js?v=20261220-polish1';
-import { mountModeToggle } from '../core/control-mode.js?v=20261220-polish1';
-import { triggerInstall } from '../core/pwa.js?v=20261220-polish1';
-import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261220-polish1';
-import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261220-polish1';
+import { createEngine, makeTextureLoader, attachOrbit, THREE } from '../three/engine.js?v=20261221-ctrl1';
+import { createCenter } from '../three/center3d.js?v=20261221-ctrl1';
+import { createAvatar } from '../three/avatar.js?v=20261221-ctrl1';
+import { t, getLang, esc } from '../core/i18n.js?v=20261221-ctrl1';
+import { openModal, closeModal, isModalOpen, toast, fmtTime, ICON_X } from '../core/ui.js?v=20261221-ctrl1';
+import { buildRoundPlan } from '../data/questions.js?v=20261221-ctrl1';
+import { ZONES, ZONE_IDS, STAMP_TOTAL, zoneById, STATIONS } from '../data/center.js?v=20261221-ctrl1';
+import * as sfx from '../core/sfx.js?v=20261221-ctrl1';
+import * as store from '../core/store.js?v=20261221-ctrl1';
+import { parseCommands, parseChainCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-ctrl1';
+import { createActionQueue } from '../core/action-queue.js?v=20261221-ctrl1';
+import { mountModeToggle } from '../core/control-mode.js?v=20261221-ctrl1';
+import { triggerInstall } from '../core/pwa.js?v=20261221-ctrl1';
+import { reportWebGLError, showWebGLFallback } from '../core/webgl-fallback.js?v=20261221-ctrl1';
+import { speak as speakNeural, stopSpeak as stopNeuralSpeak } from '../core/neural-tts.js?v=20261221-ctrl1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -126,7 +126,12 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       <div class="move-hint" id="pg-movehint">${esc(t('play.moveHint'))}</div>
       <div class="assistant-bubble hide" id="pg-bubble"></div>
       <button type="button" class="near-prompt" id="pg-near" hidden></button>
-      <div class="quick-chips" id="pg-quick" aria-label="빠른 이동"></div>
+      <div class="quick-chips" id="pg-quick" aria-label="${esc(t('ux.quickMove'))}"></div>
+      <div class="cam-ctl" id="pg-camctl" role="group" aria-label="${esc(t('cam.group'))}">
+        <button type="button" class="cam-btn" data-cam="left" aria-label="${esc(t('cam.left'))}" title="${esc(t('cam.left'))}">◀</button>
+        <button type="button" class="cam-btn cam-reset" data-cam="reset" aria-label="${esc(t('cam.reset'))}" title="${esc(t('cam.reset'))}">🔄</button>
+        <button type="button" class="cam-btn" data-cam="right" aria-label="${esc(t('cam.right'))}" title="${esc(t('cam.right'))}">▶</button>
+      </div>
       <div class="move-dock" id="pg-movedock">
         <div class="move-pad" id="pg-pad" role="group" aria-label="${esc(t('play.movePad'))}">
           <button type="button" class="mp-btn mp-up" data-dir="up" aria-label="${esc(t('play.moveUp'))}">▲</button>
@@ -259,7 +264,47 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   const orbit = attachOrbit(engine.camera, engine.renderer.domElement, {
     target: new THREE.Vector3(0, 1.05, 4.5 - CAM_AHEAD), startTheta: 0, startPolar: isSmall ? 1.16 : 1.14,
     startDist: isSmall ? 9.8 : 8.0, minDist: 3.4, maxDist: 13.5, minPolar: 0.62, maxPolar: 1.44,
+  
+    onTap: handleCanvasTap,
   });
+  // ---------- 오른쪽 시선 회전 필(◀ 🔄 ▶) — 톡(≈30°) · 꾹(연속) · 🔄 정면 복귀 (20261221-ctrl1) ----------
+  const CAM_HOME = { theta: orbit.state.theta, phi: orbit.state.phi };
+  const ROT_SPEED = 2.1, ROT_TAP_STEP = 0.52;
+  let rotHold = null;
+  const camCtl = root.querySelector('#pg-camctl');
+  function endRotHold(e) {
+    if (!rotHold) return;
+    if (e && e.pointerId != null && rotHold.id != null && e.pointerId !== rotHold.id) return;
+    const { btn, applied, dir } = rotHold;
+    rotHold = null; btn.classList.remove('active');
+    if (applied < ROT_TAP_STEP) orbit.state.theta += dir * (ROT_TAP_STEP - applied);
+  }
+  camCtl?.querySelectorAll('.cam-btn').forEach((btn) => {
+    const kind = btn.dataset.cam;
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    if (kind === 'reset') {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); try { btn.blur(); } catch (_) {}
+        try { sfx.sfxTap(); } catch (_) {}
+        orbit.state.theta = CAM_HOME.theta; orbit.state.phi = CAM_HOME.phi;
+        orbit.apply();
+      });
+      return;
+    }
+    const dir = kind === 'left' ? 1 : -1; // ◀ = 시점 왼쪽 · ▶ = 시점 오른쪽
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button != null && e.button > 0) return;
+      e.preventDefault(); try { sfx.sfxTap(); } catch (_) {}
+      try { btn.setPointerCapture && btn.setPointerCapture(e.pointerId); } catch (_) {}
+      if (rotHold && rotHold.btn) rotHold.btn.classList.remove('active');
+      rotHold = { dir, id: e.pointerId, btn, applied: 0 };
+      btn.classList.add('active');
+    });
+    btn.addEventListener('pointerup', endRotHold);
+    btn.addEventListener('pointercancel', endRotHold);
+    btn.addEventListener('lostpointercapture', endRotHold);
+  });
+
   const brand = store.getBranding();
   if (brand.logo) center.setBranding(brand.logo);
 
@@ -425,14 +470,9 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   });
 
   // 바닥·키오스크·EXIT 클릭 (레이캐스트)
-  let downPt = null;
   const dom = engine.renderer.domElement;
-  dom.addEventListener('pointerdown', (e) => { downPt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-  dom.addEventListener('pointerup', (e) => {
-    if (!downPt) return;
-    const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
-    const dt = performance.now() - downPt.t; downPt = null;
-    if (moved > 9 || dt > 650) return;
+  // 20261221-ctrl1: 드래그(7px 이상)는 attachOrbit 이 시선 회전으로 처리하고, 짧은 탭만 이 함수(onTap)로 들어온다
+  function handleCanvasTap(e) {
     if (isModalOpen()) return;
     const hit = center.pick(e.clientX, e.clientY, engine.camera);
     if (!hit) return;
@@ -443,7 +483,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
       move.walk = null; move.keys.clear();
       walkTarget(hit.x, hit.z);
     }
-  });
+  }
 
   // ============================================================
   // 음성 이동 · 동작 명령 — 연속 행동 체인 (공통 action-queue.js)
@@ -1113,6 +1153,7 @@ export function mountPlay(root, { query = {}, onExit } = {}) {
   let nearAcc = 0;
   engine.onUpdate((dt, tt, realDt) => {
     if (cleanedUp) return;
+    if (rotHold) { const nowRot = performance.now(); const rdt = Math.min(0.3, Math.max(0, (nowRot - (rotHold.last || nowRot)) / 1000)); rotHold.last = nowRot; const d = rotHold.dir * ROT_SPEED * rdt; orbit.state.theta += d; rotHold.applied += Math.abs(d); }
     updateMove(dt);
     avatar.update(dt, tt, realDt);
     center.update(dt, tt);

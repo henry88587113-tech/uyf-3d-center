@@ -358,4 +358,10 @@ export const DICT = {
   'ux.showPanel': ['▲ 펼치기', '▲ Expand', '▲ 開く', '▲ 展开', '▲ Mở rộng', '▲ Buka', '▲ Ampliar'],
   'ux.hidePanel': ['▼ 접기', '▼ Collapse', '▼ 閉じる', '▼ 收起', '▼ Thu gọn', '▼ Tutup', '▼ Cerrar'],
 
+  // ---------- 20261221-ctrl1: 오른쪽 시선 회전 필 ◀ 🔄 ▶ ----------
+  'cam.group': ['시선 360도 회전', 'Turn view 360°', '視点を360度回す', '视角360度旋转', 'Xoay góc nhìn 360°', 'Putar pandangan 360°', 'Girar vista 360°'],
+  'cam.left': ['왼쪽으로 시선 돌리기', 'Turn view left', '視点を左へ回す', '向左转动视角', 'Xoay góc nhìn sang trái', 'Putar pandangan ke kiri', 'Girar vista a la izquierda'],
+  'cam.right': ['오른쪽으로 시선 돌리기', 'Turn view right', '視点を右へ回す', '向右转动视角', 'Xoay góc nhìn sang phải', 'Putar pandangan ke kanan', 'Girar vista a la derecha'],
+  'cam.reset': ['시선 초기화', 'Reset view', '視点をリセット', '重置视角', 'Đặt lại góc nhìn', 'Atur ulang pandangan', 'Restablecer vista'],
+  'ux.quickMove': ['빠른 이동', 'Quick move', 'クイック移動', '快速移动', 'Di chuyển nhanh', 'Pindah cepat', 'Movimiento rápido'],
 };
