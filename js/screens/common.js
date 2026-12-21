@@ -1,9 +1,9 @@
 // 의왕시청소년수련관 3D 체험관 — 공통 헤더(← PLAY ON 3D · 🏠 홈) · 출처 · 사용법 · 푸터
-import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js?v=20261221-ctrl2';
-import { openModal, ICON_X } from '../core/ui.js?v=20261221-ctrl2';
-import { AI_IMAGES, PHOTO_SOURCES, CODE_SOURCES } from '../data/sources.js?v=20261221-ctrl2';
-import { installButtonHtml, mountInstallButtons } from '../core/pwa.js?v=20261221-ctrl2';
-import { getBranding } from '../core/store.js?v=20261221-ctrl2';
+import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js?v=20261221-ctrl4';
+import { openModal, ICON_X } from '../core/ui.js?v=20261221-ctrl4';
+import { AI_IMAGES, PHOTO_SOURCES, CODE_SOURCES } from '../data/sources.js?v=20261221-ctrl4';
+import { installButtonHtml, mountInstallButtons } from '../core/pwa.js?v=20261221-ctrl4';
+import { getBranding } from '../core/store.js?v=20261221-ctrl4';
 
 export const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/rentals';
 export const HUB_HOME = 'https://henry88587113-tech.github.io/playon-3d/#/';
